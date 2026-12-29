@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXORA PLAY</title>
+<meta name="claude:search" content="NEXORA PLAY demo: a dark red-and-orange gaming and rewards app in Bengali and English. Try sign up, daily check-in, game catalogue, referral screen and a simulated wallet. All balances are sample data.">
+<meta name="theme-color" content="#0A0605">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* ===== Phase 1: ডিজাইন টোকেন ===== */
+:root{
+  --bg:#0A0605; --bg2:#180C09; --card:#241310; --purple:#FF2D2D; --pink:#FF7A00; --cyan:#FFD60A;
+  --g1:rgba(255,45,45,.28); --g2:rgba(255,122,0,.18); --deep:#7f1d1d;
+  --text:#FFFFFF; --muted:#B8ABA6; --ok:#34D399; --warn:#FBBF24; --bad:#FB7185;
+  --grad:linear-gradient(120deg,var(--purple),var(--pink));
+  --grad2:linear-gradient(120deg,var(--cyan),var(--purple));
+  --line:rgba(255,255,255,.1); --r:14px;
+  --font:"Hind Siliguri",system-ui,sans-serif; --display:"Chakra Petch","Hind Siliguri",system-ui,sans-serif;
+}
+[data-theme="neon"]{--bg:#080611;--bg2:#110C22;--card:#1A1230;--purple:#8B5CF6;--pink:#EC4899;--cyan:#00D4FF;--g1:rgba(139,92,246,.22);--g2:rgba(236,72,153,.14);--deep:#4c1d95;--muted:#A1A1AA}
+[data-theme="ocean"]{--bg:#050a12;--bg2:#0b1524;--card:#10203a;--purple:#3B82F6;--pink:#06B6D4;--cyan:#5EEAD4;--g1:rgba(59,130,246,.22);--g2:rgba(6,182,212,.14);--deep:#1e3a8a;--muted:#A1A1AA}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--font);min-height:100vh;
+  background-image:radial-gradient(600px 380px at 10% -5%,var(--g1),transparent),radial-gradient(500px 340px at 105% 25%,var(--g2),transparent)}
+a{color:var(--cyan);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.25}
+h2{font-size:17px;margin:22px 0 10px}
+.screen{max-width:520px;margin:0 auto;padding:16px 16px 104px;animation:in .28s ease}
+.screen.plain{padding-bottom:32px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* স্প্ল্যাশ ও অথ */
+.splash{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px}
+.logo{width:84px;height:84px;border-radius:26px;background:var(--grad);display:grid;place-items:center;font:700 44px var(--display);box-shadow:0 0 42px var(--purple);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 60px var(--pink)}}
+.brand{letter-spacing:.06em}.brand span{color:var(--cyan)}
+.center{text-align:center}.center .logo{margin:28px auto 14px;animation:none}
+.muted{color:var(--muted)}.small{font-size:13px}
+.stack{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--g1);outline:0}
+.error{color:var(--bad);font-size:13px;min-height:1em}
+
+/* কম্পোনেন্ট */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;backdrop-filter:blur(12px)}
+.card+.card{margin-top:10px}
+.hero{background:linear-gradient(135deg,var(--purple),var(--deep) 55%,var(--bg2));box-shadow:0 10px 36px var(--g1)}
+.big{font:700 34px var(--display);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:14px;background:var(--grad);font-weight:600;color:#fff;box-shadow:0 6px 20px var(--g1);transition:transform .15s,box-shadow .15s}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn.block{width:100%}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none}
+.btn.sm{padding:7px 13px;font-size:13px;border-radius:11px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{text-align:center;padding:12px 6px}.stat b{display:block;font:700 19px var(--display)}.stat small{color:var(--muted);font-size:12px}
+.card.stat+.card.stat{margin-top:0}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--grad2);display:grid;place-items:center;font:700 18px var(--display);overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.lg{width:92px;height:92px;font-size:34px;margin:0 auto}
+.iconbtn{position:relative;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);flex:none;color:#fff}
+.dot{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:var(--pink);font-size:11px;display:grid;place-items:center;padding:0 4px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.banner{margin-top:12px;border-color:var(--cyan)}
+.scroller{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.scroller>.game{flex:0 0 132px;scroll-snap-align:start}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.game{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;color:#fff;min-width:0;transition:transform .18s,box-shadow .18s}
+.game:hover{transform:translateY(-3px);box-shadow:0 0 22px var(--purple)}
+.art{height:88px;display:grid;place-items:center;font-size:42px;background:linear-gradient(140deg,hsl(var(--h),90%,42%),hsl(calc(var(--h) + 28),90%,18%))}
+.art.tall{height:170px;font-size:84px;border-radius:var(--r)}
+.game div:last-child{padding:8px 10px;font-weight:600;font-size:14px;line-height:1.3}
+.game small{display:block;color:var(--muted);font-weight:400}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}
+.chip{white-space:nowrap;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg2);color:#fff;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--grad);border-color:transparent}
+.list>div,.list>a{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);color:#fff}
+.list>:last-child{border-bottom:0}
+.tag{font-size:12px;padding:2px 9px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.pending{color:var(--warn)}.processing,.approved{color:var(--cyan)}.paid,.resolved{color:var(--ok)}.rejected{color:var(--bad)}.open{color:var(--warn)}
+.plus{color:var(--ok)}.minus{color:var(--bad)}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--grad2);border-radius:9px;transition:width .5s}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{border:1px solid var(--line);border-radius:11px;text-align:center;padding:6px 0;font-size:11px;color:var(--muted)}
+.day b{display:block;font-size:13px;color:#fff}
+.day.done{background:var(--grad);color:#fff;border-color:transparent}
+.day.next{border-color:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.code{font:700 26px var(--display);letter-spacing:.14em;border:1.5px dashed var(--purple);border-radius:14px;padding:12px;text-align:center;user-select:all}
+.empty{color:var(--muted);text-align:center;padding:18px}
+.badge{text-align:center;padding:12px 4px;font-size:12px}.badge span{display:block;font-size:30px}.badge.off{opacity:.35;filter:grayscale(1)}
+.card.badge+.card.badge{margin-top:0}
+details{border-bottom:1px solid var(--line);padding:10px 0}details:last-child{border:0}summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin-top:6px}
+.skel{height:92px;border-radius:var(--r);margin-bottom:10px;background:linear-gradient(90deg,var(--bg2) 25%,var(--card) 50%,var(--bg2) 75%);background-size:200% 100%;animation:sh 1s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* নেভিগেশন, মডাল, টোস্ট */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);backdrop-filter:blur(16px);border-top:1px solid var(--line);z-index:5}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 0 10px;color:var(--muted);font-size:12px;transition:color .2s}
+nav a[aria-current]{color:var(--cyan)}
+nav a[aria-current] svg{filter:drop-shadow(0 0 7px var(--cyan));transform:translateY(-2px) scale(1.12);transition:transform .25s}
+.modal{position:fixed;inset:0;background:rgba(3,2,8,.78);display:grid;place-items:center;padding:20px;z-index:10}
+.modal[hidden]{display:none}
+.modal>div{width:100%;max-width:380px;background:var(--card);border:1px solid var(--purple);border-radius:var(--r);padding:20px;animation:in .2s;max-height:90vh;overflow:auto}
+#toasts{position:fixed;top:14px;left:0;right:0;display:grid;justify-items:center;gap:8px;z-index:20;pointer-events:none}
+.toast{background:var(--card);border:1px solid var(--cyan);border-radius:13px;padding:10px 16px;max-width:92vw;box-shadow:0 0 22px var(--g2);animation:in .25s}
+.pop{font-size:54px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* গেম */
+[hidden]{display:none!important}
+.stage{margin-top:12px;display:grid;gap:10px}
+.gc{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:var(--r);touch-action:none;user-select:none}
+.pad{display:grid;gap:8px;touch-action:none;user-select:none}.pad .btn{padding:16px 4px}
+.board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:7px;touch-action:none;user-select:none}
+.cell{aspect-ratio:1;min-width:0;display:grid;place-items:center;border-radius:12px;background:var(--card);border:1px solid var(--line);font:700 32px var(--display)}
+.cell.back{background:linear-gradient(140deg,var(--deep),#9a3412)}
+.sudoku{gap:2px}.sudoku .cell{border-radius:4px;font-size:19px;color:var(--cyan)}
+.sudoku .fixed{color:#fff}.sudoku .sel{background:var(--deep);border-color:var(--cyan)}.sudoku .bad{color:var(--bad)}
+.sudoku .br{border-right:2px solid var(--cyan)}.sudoku .bb{border-bottom:2px solid var(--cyan)}
+.playing nav,.playing .rules,.playing [data-act="fav"]{display:none}.playing .screen{padding-bottom:20px}
+.playing .stage .gc{width:auto;max-width:100%;max-height:max(280px,calc(100vh - 250px))}
+.playing .stage{margin-top:10px}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.question{text-align:center;font:700 40px var(--display);padding:30px 0}
+.typing{font-size:20px;line-height:1.8}
+.wheel{position:relative;max-width:320px;margin:0 auto}.wheel .gc{transition:transform 3.5s cubic-bezier(.15,.8,.15,1);border-radius:50%}
+.pin{position:absolute;top:-10px;left:0;right:0;text-align:center;font-size:30px;z-index:1;text-shadow:0 0 10px #000}
+.box{text-align:center;color:#fff}.box span{display:block;font-size:52px}
+.shake{animation:shake .3s linear 3}@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.scratch{position:relative;max-width:320px;width:100%;margin:0 auto}.scratch .under{position:absolute;inset:0;display:grid;place-items:center;background:var(--card);border-radius:var(--r)}.scratch .gc{position:relative}
+.result{margin:10px 0}
+
+.adbox{z-index:30}
+.chess{display:grid;grid-template-columns:repeat(8,1fr);border:3px solid var(--purple);border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none}
+.chess button{aspect-ratio:1;min-width:0;padding:0;display:grid;place-items:center;font-size:min(9vw,38px);line-height:1}
+.chess .lt{background:#f5d7b0}.chess .dk{background:#9a4a2a}
+.chess .last{box-shadow:inset 0 0 0 3px #FBBF24}.chess .sel{background:#FFD60A}
+.chess .to{box-shadow:inset 0 0 0 4px #16a34a}.chess .chk{background:#fb7185}
+.wp{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}.bp{color:#160f26}
+.small-q{font-size:28px}
+input[type=range]{padding:0;accent-color:var(--pink)}
+.playing .stage .gc.withctl{max-height:max(280px,calc(100vh - 340px))}
+.banner-ad{margin:12px 0;min-height:60px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;overflow:hidden}
+
+/* অ্যাকশন স্টাইল */
+h1,h2{text-transform:uppercase;letter-spacing:.03em}
+h2{border-left:4px solid var(--pink);padding-left:9px}
+.center h2,.modal h2{border:0;padding:0}
+.btn{position:relative;overflow:hidden}
+.btn:not(.ghost):not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;width:36px;left:-60px;background:rgba(255,255,255,.35);transform:skewX(-20deg);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{60%,100%{left:120%}}
+.board-notice{margin-top:12px;border:1.5px solid var(--cyan);box-shadow:0 0 18px var(--g2)}
+.notice{padding:9px 0;border-bottom:1px solid var(--line)}.notice:last-child{border:0}
+.notice p{color:var(--muted);font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+.status-pill.live{color:var(--ok);border-color:rgba(52,211,153,.45)}
+.status-pill.demo{color:var(--cyan);border-color:rgba(255,214,10,.35)}
+
+/* নতুন ফিচার */
+.pw{position:relative;display:block}.pw input{padding-right:52px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:8px;font-size:18px}
+</style>
+</head>
+<body>
+<div id="app"><div class="splash"><div class="logo">N</div><h1 class="brand">NEXORA <span>PLAY</span></h1></div></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+/* NEXORA PLAY — কনফিগারেশন
+   firebase অংশে আপনার প্রজেক্টের তথ্য যুক্ত করা হয়েছে।
+   Firebase Console-এ Email/Password Authentication এবং Realtime Database চালু থাকতে হবে। */
+window.NEXORA_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyBctqqUfJ4nbIpHoNXUr4zE1USS_kDPGKo",
+    authDomain: "nexora-play-a8305.firebaseapp.com",
+    databaseURL: "https://nexora-play-a8305-default-rtdb.firebaseio.com",
+    projectId: "nexora-play-a8305",
+    storageBucket: "nexora-play-a8305.firebasestorage.app",
+    messagingSenderId: "668228997819",
+    appId: "1:668228997819:web:e5849e94c756ccfd370f9e"
+  },
+  FIREBASE_SDK: "10.14.1",
+  APP_URL: "",            // আপনার ওয়েব ঠিকানা (রেফারেল লিংকে ব্যবহার হবে)
+  SHOW_MONEY: true,       // false করলে ওয়ালেট, উত্তোলন ও কমিশন লুকানো থাকবে
+  MIN_WITHDRAWAL: 500,
+  /* নোটিশ বোর্ড: এখানে লিখুন। Firebase চালু হলে ডেটাবেসের announcements অগ্রাধিকার পাবে। */
+  NOTICES: [
+    { title: "NEXORA PLAY তে স্বাগতম!", body: "২৩টি গেম বিনামূল্যে খেলুন এবং দৈনিক পয়েন্ট সংগ্রহ করুন।", date: "2026-12-23", pin: true },
+    { title: "দৈনিক চেক-ইন ও কুইজ", body: "প্রতিদিন চেক-ইন করে এবং গেম খেলে গেম পয়েন্ট নিন।", date: "2026-12-23" }
+  ],
+  ADS: {
+    ADSENSE_CLIENT: "",   // যেমন "ca-pub-XXXXXXXXXXXXXXXX"
+    BANNER_SLOT: "",      // AdSense ডিসপ্লে অ্যাড ইউনিটের আইডি
+    TEST_MODE: true,      // আসল বিজ্ঞাপন চালুর সময় false
+    FREQUENCY: "30s"      // Google কে দেওয়া ইঙ্গিত; কতবার দেখাবে তা Google ঠিক করে
+  }
+};
+</script>
+<script>
+/* NEXORA PLAY — Firebase সংযোগ। কনফিগ খালি থাকলে কিছুই লোড হয় না। */
+(function () {
+"use strict";
+const CFG = window.NEXORA_CONFIG, f = CFG.firebase || {};
+const enabled = !!(f.apiKey && f.authDomain && f.databaseURL && f.projectId);
+let auth, rdb, off = [];
+const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load")); document.head.appendChild(s); });
+const vals = v => Object.values(v || {}).sort((a, b) => (b.t || 0) - (a.t || 0));
+/* userData তে যা রাখা হয়; টাকার হিসাব এখানে নেই */
+const KEEP = ["name", "id", "code", "referredBy", "joined", "photo", "points", "plays", "checkins", "milestones", "notes", "bonus", "card", "favs"];
+const data = u => { const o = {}; KEEP.forEach(k => o[k] = u[k] === undefined ? null : u[k]); return o; };
+
+async function start(onUser, onUpdate) {
+  if (!window.firebase) {
+    const ver = CFG.FIREBASE_SDK || "10.14.1";
+    const base = `https://www.gstatic.com/firebasejs/${ver}/firebase-`;
+    await load(base + "app-compat.js");
+    await load(base + "auth-compat.js");
+    await load(base + "database-compat.js");
+  }
+  if (!window.firebase.apps.length) window.firebase.initializeApp(f);
+  auth = window.firebase.auth(); rdb = window.firebase.database();
+  auth.onAuthStateChanged(async user => {
+    off.forEach(fn => fn()); off = [];
+    if (!user) return onUser(null);
+    if (api.busy) return; /* রেজিস্ট্রেশন চলছে */
+    await open(user, onUser, onUpdate);
+  });
+  api.refresh = () => auth.currentUser ? open(auth.currentUser, onUser, onUpdate) : Promise.resolve();
+}
+async function open(user, onUser, onUpdate) {
+  try {
+    const d = (await rdb.ref("userData/" + user.uid).once("value")).val() || {};
+    const u = Object.assign({ name: user.displayName || "Player", id: "NXP-" + user.uid.slice(0, 6).toUpperCase(), code: "NX" + user.uid.slice(0, 6).toUpperCase(), referredBy: "", joined: Date.now(), photo: "" }, d,
+      { uid: user.uid, email: user.email, verified: user.emailVerified, credits: [], withdrawals: [], referrals: [], tickets: [], announcements: [] });
+    ["points", "plays", "checkins", "milestones", "notes"].forEach(k => {
+      if (!Array.isArray(u[k])) u[k] = Object.values(u[k] || {});
+    });
+    /* রেজিস্ট্রেশনের সময় ডেটা লেখা ব্যর্থ হয়ে থাকলে আবার লেখা হয় */
+    if (!d.code) {
+      rdb.ref("userData/" + user.uid).update(data(u)).catch(() => {});
+      rdb.ref("referralCodes/" + u.code).set(user.uid).catch(() => {});
+    }
+    off.forEach(fn => fn()); off = [];
+    for (const [path, key] of [["wallets/" + user.uid + "/credits", "credits"], ["withdrawals/" + user.uid, "withdrawals"], ["referrals/" + user.uid, "referrals"], ["tickets/" + user.uid, "tickets"], ["announcements", "announcements"]]) {
+      const ref = rdb.ref(path);
+      const cb = s => { u[key] = vals(s.val()); if (typeof onUpdate === "function") onUpdate(u); };
+      ref.on("value", cb, () => {}); off.push(() => ref.off("value", cb));
+    }
+    onUser(u);
+  } catch (e) { onUser(null, e); }
+}
+const api = {
+  enabled, start, busy: false,
+  info: () => ({ projectId: f.projectId || "", authDomain: f.authDomain || "", databaseURL: f.databaseURL || "" }),
+  async register(name, email, pass, ref, makeUser) {
+    let referrer = null;
+    if (ref) { referrer = (await rdb.ref("referralCodes/" + ref).once("value")).val(); if (!referrer) throw { code: "nexora/bad-ref" }; }
+    api.busy = true;
+    try {
+      await auth.setPersistence("local");
+      const { user } = await auth.createUserWithEmailAndPassword(email, pass);
+      await user.updateProfile({ displayName: name });
+      const u = makeUser(user.uid);
+      await rdb.ref("userData/" + user.uid).update(data(u));
+      await rdb.ref("referralCodes/" + u.code).set(user.uid);
+      if (referrer) await rdb.ref(`referrals/${referrer}/${user.uid}`).set({ name, t: Date.now(), status: "pending", earned: 0 });
+      await user.sendEmailVerification();
+    } finally { api.busy = false; if (auth.currentUser && api.refresh) await api.refresh(); }
+  },
+  async login(email, pass, remember) { await auth.setPersistence(remember ? "local" : "session"); await auth.signInWithEmailAndPassword(email, pass); },
+  logout: () => auth.signOut(),
+  forgot: email => auth.sendPasswordResetEmail(email),
+  async changePassword(old, next) {
+    const u = auth.currentUser;
+    await u.reauthenticateWithCredential(window.firebase.auth.EmailAuthProvider.credential(u.email, old));
+    await u.updatePassword(next);
+  },
+  async checkVerified() { await auth.currentUser.reload(); if (!auth.currentUser.emailVerified) return false; await auth.currentUser.getIdToken(true); if (api.refresh) await api.refresh(); return true; },
+  resend: () => auth.currentUser.sendEmailVerification(),
+  push: u => rdb.ref("userData/" + u.uid).update(data(u)),
+  withdraw: (u, w) => rdb.ref(`withdrawals/${u.uid}/${w.id}`).set(w),
+  ticket: (u, t) => rdb.ref(`tickets/${u.uid}/${t.id}`).set(t)
+};
+window.NexoraCloud = api;
+})();
+</script>
+<script>
+/* NEXORA PLAY — বিজ্ঞাপন মডিউল
+   ADSENSE_CLIENT খালি থাকলে ডেমো বিজ্ঞাপন। আইডি বসালে Google H5 Games Ads চলে।
+   প্রতিটি গেমে: গেম পেজে ব্যানার এবং গেমের বিরতিতে ফুল-স্ক্রিন বিজ্ঞাপন। খেলার ভেতরে বিজ্ঞাপন নেই।
+   রিওয়ার্ড বিজ্ঞাপনের পুরস্কার কখনো টাকা বা টাকায় বদলযোগ্য কিছু হবে না। */
+(function () {
+"use strict";
+const cfg = window.NEXORA_CONFIG.ADS || {};
+const real = !!cfg.ADSENSE_CLIENT;
+let ready = false; /* অ্যাড ব্লকার বা ইন্টারনেট না থাকলে false */
+if (real) {
+  const s = document.createElement("script");
+  s.async = true; s.crossOrigin = "anonymous";
+  s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(cfg.ADSENSE_CLIENT);
+  s.setAttribute("data-ad-frequency-hint", cfg.FREQUENCY || "30s");
+  if (cfg.TEST_MODE) s.setAttribute("data-adbreak-test", "on");
+  s.onload = () => { ready = true; };
+  document.head.appendChild(s);
+  window.adsbygoogle = window.adsbygoogle || [];
+  window.adBreak = window.adConfig = o => window.adsbygoogle.push(o);
+  window.adConfig({ preloadAdBreaks: "on", sound: "on" });
+}
+/* ডেমো ওভারলে: সবসময় বন্ধ করা যায় */
+function demo(label, seconds, done) {
+  const o = document.createElement("div"); o.className = "modal adbox";
+  o.innerHTML = `<div class="center" role="dialog" aria-modal="true"><p class="muted small">${label}</p><h2 data-s></h2><button type="button" class="btn ghost block" data-x></button></div>`;
+  document.body.appendChild(o);
+  let s = seconds, timer;
+  const t = o.querySelector("[data-s]"), b = o.querySelector("[data-x]");
+  const close = ok => { clearInterval(timer); o.remove(); window.removeEventListener("hashchange", leave); done(ok); };
+  const leave = () => close(false);
+  const paint = () => { t.textContent = s > 0 ? "📺 " + s : "✅"; b.textContent = s > 0 ? "✕ Skip" : "OK"; };
+  b.onclick = () => close(s <= 0);
+  window.addEventListener("hashchange", leave);
+  paint(); timer = setInterval(() => { if (s > 0) s--; paint(); }, 1000);
+}
+window.NexoraAds = {
+  between(next) {
+    if (!real) return demo("ডেমো বিজ্ঞাপন · Demo ad", 3, () => next());
+    if (!ready) return next();
+    window.adBreak({ type: "next", name: "between-games", adBreakDone: () => next() });
+  },
+  banner(parent) {
+    const d = document.createElement("div"); d.className = "banner-ad";
+    if (!real) d.textContent = "বিজ্ঞাপন · Demo banner ad";
+    else if (cfg.BANNER_SLOT) {
+      const i = document.createElement("ins"); i.className = "adsbygoogle"; i.style.display = "block";
+      i.dataset.adClient = cfg.ADSENSE_CLIENT; i.dataset.adSlot = cfg.BANNER_SLOT; i.dataset.adFormat = "auto"; i.dataset.fullWidthResponsive = "true";
+      if (cfg.TEST_MODE) i.dataset.adtest = "on";
+      d.appendChild(i);
+    } else return;
+    parent.appendChild(d);
+    if (real) try { window.adsbygoogle.push({}); } catch (e) {}
+  },
+  rewarded(done) {
+    if (!real) return demo("ডেমো রিওয়ার্ড বিজ্ঞাপন · Demo rewarded ad", 5, done);
+    if (!ready) return done(false);
+    let ok = false;
+    window.adBreak({ type: "reward", name: "extra-spin", beforeReward: show => show(), adViewed: () => { ok = true; }, adDismissed: () => {}, adBreakDone: () => done(ok) });
+  }
+};
+})();
+</script>
+<script>
+/* NEXORA PLAY — গেম ইঞ্জিন ও গেম (Phase 3, প্রথম ভাগ)
+   স্কোর ব্রাউজারে হিসাব হয়; সার্ভার যাচাই আসবে Phase 8 এ। */
+(function () {
+"use strict";
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect)
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); return this; };
+const DIFF_MULT = { easy: .6, normal: .8, hard: 1 };
+/* target = পূর্ণ পয়েন্টের স্কোর, min = পয়েন্ট পেতে ন্যূনতম স্কোর, max = সর্বোচ্চ পয়েন্ট */
+const RULES = {
+  car: { target: 1000, min: 300, max: 100 }, bike: { target: 1000, min: 300, max: 100 }, runner: { target: 600, min: 100, max: 100 },
+  target: { target: 300, min: 80, max: 60 }, tennis: { target: 70, min: 30, max: 80 }, ttt: { target: 100, min: 50, max: 40 },
+  "2048": { target: 3000, min: 500, max: 80 }, memory: { target: 1000, min: 200, max: 50 }, math: { target: 200, min: 50, max: 60 },
+  typing: { target: 40, min: 10, max: 60 }, sudoku: { target: 1000, min: 1000, max: 100 },
+  basket: { target: 100, min: 30, max: 50 }, football: { target: 100, min: 40, max: 80 }, bowling: { target: 90, min: 25, max: 70 },
+  pool: { target: 180, min: 150, max: 120 }, parking: { target: 850, min: 100, max: 50 }, chess: { target: 200, min: 100, max: 100 },
+  daily: { target: 100, min: 50, max: 80, once: true },
+  quiz: { target: 100, min: 30, max: 70 }
+};
+/* রিওয়ার্ড গেম: দৈনিক সীমা ও সম্ভাব্য পয়েন্ট (পরে অ্যাডমিন থেকে বদলানো যাবে) */
+const LUCK = {
+  spin: { limit: 5, cooldown: 8, prizes: [0, 5, 10, 15, 20, 25, 30, 50] },
+  box: { limit: 3, prizes: [0, 5, 10, 20, 40] },
+  scratch: { limit: 3, prizes: [0, 5, 10, 15, 30] },
+  number: { limit: 3 }
+};
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const el = (parent, html) => { const d = document.createElement("div"); d.innerHTML = html; parent.appendChild(d); return d; };
+
+let audio;
+function beep(on, f = 500, d = .08) {
+  if (!on) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; g.gain.setValueAtTime(.08, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + d);
+  } catch (e) {}
+}
+function canvas(stage, w, h) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; c.className = "gc"; stage.appendChild(c);
+  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * w / r.width, (e.clientY - r.top) * h / r.height]; };
+  return [c, c.getContext("2d"), at];
+}
+function text(x, t, px, py, size = 30, color = "#fff") {
+  x.font = `${size}px system-ui`; x.fillStyle = color; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, px, py);
+}
+function swipe(node, fn) {
+  let s = null;
+  node.addEventListener("pointerdown", e => { s = [e.clientX, e.clientY]; });
+  node.addEventListener("pointerup", e => {
+    if (!s) return; const dx = e.clientX - s[0], dy = e.clientY - s[1]; s = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) fn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+  });
+}
+const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+function pad(stage, buttons) {
+  const p = el(stage, buttons.map(b => `<button type="button" class="btn ghost" data-k="${b[0]}">${b[1]}</button>`).join(""));
+  p.addEventListener("contextmenu", e => e.preventDefault()); p.className = "pad"; p.style.gridTemplateColumns = `repeat(${buttons.length},1fr)`; return p;
+}
+
+/* ---------- আর্কেড ---------- */
+function racing(vehicle, lanesN) {
+  return (stage, g) => {
+    const W = 360, H = 460, [c, x] = canvas(stage, W, H), LW = 240 / lanesN, goal = 1000;
+    const speedK = { easy: .8, normal: 1, hard: 1.3 }[g.diff];
+    let lane = Math.floor(lanesN / 2), px = 0, speed = 40, dist = 0, lives = 3, obs = [], gap = 0, safe = 0;
+    const held = {};
+    const laneX = i => 60 + LW * i + LW / 2;
+    px = laneX(lane);
+    const p = pad(stage, [["left", "◀"], ["brake", "🛑"], ["gas", "⚡"], ["right", "▶"]]);
+    const press = k => { if (g.paused()) return; if (k === "left") lane = Math.max(0, lane - 1); if (k === "right") lane = Math.min(lanesN - 1, lane + 1); };
+    p.addEventListener("pointerdown", e => { const k = e.target.dataset.k; if (k) { held[k] = true; e.target.setPointerCapture(e.pointerId); press(k); } });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => p.addEventListener(n, e => { const k = e.target.dataset.k; if (k) held[k] = false; }));
+    g.key(e => { const k = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "gas", ArrowDown: "brake" }[e.key]; if (!k) return; e.preventDefault(); if (e.type === "keydown") { if (!e.repeat) press(k); held[k] = true; } else held[k] = false; }, true);
+    return {
+      tick(dt) {
+        speed += (held.gas ? 45 : held.brake ? -90 : (55 - speed) * .5) * dt;
+        speed = Math.max(20, Math.min(110, speed));
+        const v = speed * speedK * 4.5; dist += speed * dt * .45; safe -= dt; gap -= v * dt;
+        if (gap <= 0) { gap = 190; obs.push({ l: rnd(lanesN), y: -40, e: pick(["🚧", "🛢️", "🪨"]) }); }
+        px += (laneX(lane) - px) * Math.min(1, dt * 14);
+        for (const o of obs) {
+          o.y += v * dt;
+          if (safe <= 0 && Math.abs(o.y - 390) < 40 && Math.abs(laneX(o.l) - px) < LW * .55) { lives--; speed = 20; safe = 1.2; g.beep(120, .25); }
+        }
+        obs = obs.filter(o => o.y < H + 40);
+        x.fillStyle = "#12331f"; x.fillRect(0, 0, W, H); x.fillStyle = "#26252e"; x.fillRect(60, 0, 240, H);
+        x.strokeStyle = "#fff8"; x.lineWidth = 3; x.setLineDash([26, 22]); x.lineDashOffset = -(dist * 14 % 48);
+        for (let i = 1; i < lanesN; i++) { x.beginPath(); x.moveTo(60 + LW * i, 0); x.lineTo(60 + LW * i, H); x.stroke(); }
+        x.setLineDash([]);
+        obs.forEach(o => text(x, o.e, laneX(o.l), o.y, 42));
+        if (safe <= 0 || Math.floor(safe * 10) % 2) vehicle(x, px, 390);
+        g.hud(Math.floor(dist), `❤ ${g.num(lives)} · ${g.num(Math.round(speed))} km/h`);
+        if (dist >= goal) g.end(1000 + lives * 50, g.L("ফিনিশ! রেস সম্পন্ন", "Finish! Race complete"));
+        else if (lives <= 0) g.end(Math.floor(dist), g.L("গাড়ি ভেঙে গেছে", "Crashed out"));
+      }
+    };
+  };
+}
+const drawCar = (x, px, y) => {
+  x.fillStyle = "#111"; [[-27, -30], [19, -30], [-27, 14], [19, 14]].forEach(w => x.fillRect(px + w[0], y + w[1], 8, 18));
+  x.fillStyle = "#FF2D2D"; x.beginPath(); x.roundRect(px - 21, y - 38, 42, 76, 14); x.fill();
+  x.fillStyle = "#FFD60A"; x.fillRect(px - 14, y - 18, 28, 16); x.fillRect(px - 14, y + 16, 28, 9);
+};
+const drawBike = (x, px, y) => {
+  x.fillStyle = "#111"; x.fillRect(px - 5, y - 38, 10, 22); x.fillRect(px - 6, y + 14, 12, 24);
+  x.fillStyle = "#FF7A00"; x.beginPath(); x.roundRect(px - 9, y - 24, 18, 46, 8); x.fill();
+  x.fillStyle = "#FFD60A"; x.fillRect(px - 17, y - 20, 34, 5); x.beginPath(); x.arc(px, y, 10, 0, 7); x.fill();
+};
+
+function runner(stage, g) {
+  const W = 360, H = 300, [c, x] = canvas(stage, W, H), base = 240;
+  let y = 0, vy = 0, slide = 0, obs = [], gap = 200, dist = 0, t = 0;
+  const speed = () => ({ easy: 170, normal: 210, hard: 260 }[g.diff] + Math.min(180, dist * .25));
+  const act = k => { if (g.paused()) return; if (k === "up" && y === 0) { vy = 520; slide = 0; g.beep(620); } if (k === "down" && y === 0) slide = .65; };
+  const p = pad(stage, [["up", "⬆ " + g.L("লাফ", "Jump")], ["down", "⬇ " + g.L("স্লাইড", "Slide")]]);
+  p.addEventListener("pointerdown", e => act(e.target.dataset.k));
+  swipe(c, act);
+  g.key(e => { if (KEYS[e.key]) { e.preventDefault(); act(KEYS[e.key]); } });
+  return {
+    tick(dt) {
+      t += dt; const v = speed(); dist += v * dt / 20; slide -= dt; gap -= v * dt;
+      vy -= 1400 * dt; y = Math.max(0, y + vy * dt); if (y === 0) vy = 0;
+      if (gap <= 0) { gap = 230 + rnd(140); obs.push({ x: W + 30, high: Math.random() < .35 }); }
+      obs.forEach(o => o.x -= v * dt); obs = obs.filter(o => o.x > -40);
+      x.fillStyle = "#180C09"; x.fillRect(0, 0, W, H); x.fillStyle = "#FF7A00"; x.fillRect(0, base, W, 4);
+      for (let i = 0; i < 8; i++) { x.fillStyle = "#ffffff22"; x.fillRect((i * 60 - (t * v) % 60), base + 22, 30, 4); }
+      const h = slide > 0 && y === 0 ? 24 : 52, top = base - y - h;
+      x.fillStyle = "#FF7A00"; x.beginPath(); x.roundRect(55, top, 26, h, 10); x.fill();
+      x.fillStyle = "#fff"; x.beginPath(); x.arc(slide > 0 && y === 0 ? 88 : 68, slide > 0 && y === 0 ? base - 14 : top - 11, 11, 0, 7); x.fill();
+      for (const o of obs) {
+        const box = o.high ? [o.x, base - 90, 32, 54] : [o.x, base - 30, 24, 30];
+        x.fillStyle = o.high ? "#FBBF24" : "#FF2D2D"; x.fillRect(...box);
+        const headTop = slide > 0 && y === 0 ? top : top - 22;
+        if (box[0] < 80 && box[0] + box[2] > 56 && base - y > box[1] && headTop < box[1] + box[3]) return g.end(Math.floor(dist), g.L("বাধায় আটকে গেছেন", "You hit an obstacle"));
+      }
+      g.hud(Math.floor(dist), g.L("লাল: লাফ · হলুদ: স্লাইড", "Red: jump · Yellow: slide"));
+    }
+  };
+}
+
+function target(stage, g) {
+  const W = 360, H = 440, [c, x, at] = canvas(stage, W, H), R = { easy: 34, normal: 27, hard: 20 }[g.diff], V = { easy: 60, normal: 100, hard: 150 }[g.diff];
+  let time = 30, score = 0, hits = 0, shots = 0;
+  const spawn = () => ({ x: R + rnd(W - 2 * R), y: R + rnd(H - 2 * R), vx: (Math.random() < .5 ? -1 : 1) * V, vy: (Math.random() < .5 ? -1 : 1) * V });
+  const ts = [spawn(), spawn(), spawn()];
+  c.addEventListener("pointerdown", e => {
+    if (g.paused()) return; const [px, py] = at(e); shots++;
+    const i = ts.findIndex(t => Math.hypot(t.x - px, t.y - py) < R + 4);
+    if (i >= 0) { hits++; score += 10; ts[i] = spawn(); g.beep(800); } else { score = Math.max(0, score - 2); g.beep(180); }
+  });
+  return {
+    tick(dt) {
+      time -= dt; x.fillStyle = "#180C09"; x.fillRect(0, 0, W, H);
+      for (const t of ts) {
+        t.x += t.vx * dt; t.y += t.vy * dt;
+        if (t.x < R || t.x > W - R) { t.vx *= -1; t.x = Math.max(R, Math.min(W - R, t.x)); }
+        if (t.y < R || t.y > H - R) { t.vy *= -1; t.y = Math.max(R, Math.min(H - R, t.y)); }
+        ["#FF2D2D", "#fff", "#FF2D2D"].forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.arc(t.x, t.y, R * (1 - i * .33), 0, 7); x.fill(); });
+      }
+      const acc = shots ? Math.round(hits / shots * 100) : 0;
+      g.hud(score, `⏱ ${g.num(Math.ceil(Math.max(0, time)))} · 🎯 ${g.num(acc)}%`);
+      if (time <= 0) g.end(score, g.L(`নির্ভুলতা ${g.num(acc)}%`, `Accuracy ${acc}%`));
+    }
+  };
+}
+
+function tennis(stage, g) {
+  const W = 360, H = 460, [c, x, at] = canvas(stage, W, H), ai = { easy: 130, normal: 190, hard: 260 }[g.diff];
+  let me = W / 2, op = W / 2, my = 0, theirs = 0, b, wait = .8, dir = 0;
+  const serve = d => { b = { x: W / 2, y: H / 2, vx: (rnd(2) ? 1 : -1) * (80 + rnd(80)), vy: d * 230 }; wait = .8; };
+  serve(1);
+  const move = e => { if (!g.paused()) me = at(e)[0]; };
+  c.addEventListener("pointerdown", move); c.addEventListener("pointermove", move);
+  g.key(e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); dir = e.type === "keyup" ? 0 : e.key === "ArrowLeft" ? -1 : 1; } }, true);
+  return {
+    tick(dt) {
+      me = Math.max(40, Math.min(W - 40, me + dir * 320 * dt));
+      op += Math.max(-ai * dt, Math.min(ai * dt, b.x - op));
+      wait -= dt;
+      if (wait <= 0) {
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < 8 || b.x > W - 8) { b.vx *= -1; b.x = Math.max(8, Math.min(W - 8, b.x)); }
+        const hit = (p, py, d) => { if (Math.abs(b.y - py) < 12 && Math.sign(b.vy) === d && Math.abs(b.x - p) < 46) { b.vy = -b.vy * 1.04; b.vx = (b.x - p) * 6; g.beep(520); } };
+        hit(me, H - 30, 1); hit(op, 30, -1);
+        if (b.y > H + 10) { theirs++; g.beep(140, .2); serve(-1); }
+        if (b.y < -10) { my++; g.beep(880, .2); serve(1); }
+      }
+      x.fillStyle = "#0b4a6f"; x.fillRect(0, 0, W, H); x.fillStyle = "#fff8"; x.fillRect(0, H / 2 - 2, W, 4);
+      x.fillStyle = "#FF2D2D"; x.fillRect(op - 40, 20, 80, 10); x.fillStyle = "#FFD60A"; x.fillRect(me - 40, H - 30, 80, 10);
+      x.fillStyle = "#fff"; x.beginPath(); x.arc(b.x, b.y, 8, 0, 7); x.fill();
+      g.hud(my * 10, `${g.L("আপনি", "You")} ${g.num(my)} - ${g.num(theirs)} CPU`);
+      if (my >= 7 || theirs >= 7) g.end(my * 10, my > theirs ? g.L("আপনি জিতেছেন!", "You win!") : g.L("আপনি হেরেছেন", "You lose"));
+    }
+  };
+}
+
+/* ---------- স্কিল ---------- */
+const WINS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+const winner = b => { for (const [a, c, d] of WINS) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.every(Boolean) ? "D" : null; };
+function minimax(b, p) {
+  const w = winner(b); if (w) return { s: w === "O" ? 1 : w === "X" ? -1 : 0 };
+  let best = null;
+  b.forEach((v, i) => { if (v) return; b[i] = p; const s = minimax(b, p === "O" ? "X" : "O").s; b[i] = ""; if (!best || (p === "O" ? s > best.s : s < best.s)) best = { s, i }; });
+  return best;
+}
+function ttt(stage, g) {
+  const b = Array(9).fill(""); let turn = "X";
+  const grid = el(stage, b.map((_, i) => `<button type="button" class="cell" data-i="${i}" aria-label="${i + 1}"></button>`).join("")); grid.className = "board"; grid.style.setProperty("--n", 3);
+  const put = (i, p) => {
+    b[i] = p; const n = grid.children[i]; n.textContent = p; n.style.color = p === "X" ? "#FFD60A" : "#FF2D2D"; g.beep(p === "X" ? 640 : 320);
+    const w = winner(b);
+    if (w) { turn = ""; g.after(.7, () => g.end(w === "X" ? 100 : w === "D" ? 50 : 0, w === "X" ? g.L("আপনি জিতেছেন!", "You win!") : w === "D" ? g.L("ড্র হয়েছে", "Draw") : g.L("CPU জিতেছে", "CPU wins"))); return true; }
+  };
+  const free = () => b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+  const tactical = p => free().find(i => { b[i] = p; const w = winner(b) === p; b[i] = ""; return w; });
+  grid.addEventListener("click", e => {
+    const i = +e.target.dataset.i; if (g.paused() || turn !== "X" || Number.isNaN(i) || b[i]) return;
+    if (put(i, "X")) return; turn = "O";
+    g.after(.45, () => {
+      const m = g.diff === "hard" ? minimax(b, "O").i : g.diff === "normal" ? (tactical("O") ?? tactical("X") ?? pick(free())) : pick(free());
+      if (!put(m, "O")) turn = "X";
+    });
+  });
+  g.hud(0, g.L("আপনি X", "You are X"));
+  return {};
+}
+
+function g2048(stage, g) {
+  let b = Array(16).fill(0), score = 0, over = false;
+  const grid = el(stage, ""); grid.className = "board b2048"; grid.style.setProperty("--n", 4);
+  const add = () => { const f = b.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (f.length) b[pick(f)] = Math.random() < (g.diff === "hard" ? .7 : .9) ? 2 : 4; };
+  const lines = d => [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(k => d === "left" ? r * 4 + k : d === "right" ? r * 4 + 3 - k : d === "up" ? k * 4 + r : (3 - k) * 4 + r));
+  const slide = v => { const a = v.filter(Boolean), o = []; let s = 0; for (let i = 0; i < a.length; i++) { if (a[i] === a[i + 1]) { o.push(a[i] * 2); s += a[i] * 2; i++; } else o.push(a[i]); } while (o.length < 4) o.push(0); return [o, s]; };
+  const draw = () => { grid.innerHTML = b.map(v => `<div class="cell" ${v ? `style="background:hsl(${265 + Math.log2(v) * 28},70%,42%);font-size:${v > 999 ? 20 : 28}px"` : ""}>${v || ""}</div>`).join(""); g.hud(score, g.L("সোয়াইপ করুন", "Swipe to move")); };
+  const canMove = () => ["left", "right", "up", "down"].some(d => lines(d).some(l => slide(l.map(i => b[i]))[0].some((v, k) => v !== b[l[k]])));
+  const move = d => {
+    if (g.paused() || over) return; let moved = false;
+    for (const l of lines(d)) { const [o, s] = slide(l.map(i => b[i])); score += s; l.forEach((i, k) => { if (b[i] !== o[k]) { b[i] = o[k]; moved = true; } }); }
+    if (!moved) return; add(); draw(); g.beep(420, .04);
+    if (!canMove()) { over = true; g.after(.8, () => g.end(score, g.L("আর কোনো চাল নেই", "No moves left"))); }
+  };
+  swipe(grid, move);
+  g.key(e => { if (KEYS[e.key]) { e.preventDefault(); move(KEYS[e.key]); } });
+  const p = pad(stage, [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"]]);
+  p.addEventListener("click", e => { if (e.target.dataset.k) move(e.target.dataset.k); });
+  const fin = el(stage, `<button type="button" class="btn ghost block">${g.L("শেষ করে স্কোর জমা দিন", "Finish and submit score")}</button>`);
+  fin.onclick = () => { if (!g.paused() && !over) g.end(score, g.L("খেলা শেষ", "Game finished")); };
+  add(); add(); draw();
+  return {};
+}
+
+function memory(stage, g) {
+  const pairs = { easy: 6, normal: 8, hard: 10 }[g.diff];
+  const cards = shuffle(["🚀", "🎮", "💎", "🔥", "🌙", "⚡", "🎯", "🍀", "👑", "🎲"].slice(0, pairs).flatMap(e => [e, e]));
+  const grid = el(stage, cards.map((_, i) => `<button type="button" class="cell back" data-i="${i}" aria-label="card ${i + 1}">?</button>`).join("")); grid.className = "board"; grid.style.setProperty("--n", 4);
+  let open = [], done = 0, moves = 0, time = 0, lock = false, fin = false;
+  const set = (i, show) => { const n = grid.children[i]; n.textContent = show ? cards[i] : "?"; n.classList.toggle("back", !show); };
+  grid.addEventListener("click", e => {
+    const i = +e.target.dataset.i; if (g.paused() || lock || Number.isNaN(i) || !e.target.classList.contains("back")) return;
+    set(i, true); open.push(i); g.beep(500);
+    if (open.length < 2) return;
+    moves++; const [a, b] = open;
+    if (cards[a] === cards[b]) { open = []; done++; g.beep(880, .15); if (done === pairs) { fin = true; const s = Math.max(200, 1000 - (moves - pairs) * 30 - Math.floor(time) * 3); g.after(.6, () => g.end(s, g.L(`সব জোড়া মিলেছে (${g.num(moves)} চাল)`, `All pairs found in ${moves} moves`))); } }
+    else { lock = true; g.after(.8, () => { set(a, false); set(b, false); open = []; lock = false; }); }
+  });
+  return { tick(dt) { if (!fin) time += dt; g.hud(done * 50, `⏱ ${g.num(Math.floor(time))} · ${g.L("চাল", "Moves")} ${g.num(moves)}`); } };
+}
+
+function math(stage, g) {
+  let time = 45, score = 0, ans, lock = false;
+  const q = el(stage, ""); q.className = "question";
+  const opts = el(stage, ""); opts.className = "grid2";
+  const next = () => {
+    const max = { easy: 10, normal: 25, hard: 60 }[g.diff], op = pick(g.diff === "easy" ? ["+", "−"] : ["+", "−", "×"]);
+    let a = 1 + rnd(max), b = 1 + rnd(op === "×" ? 12 : max); if (op === "−" && b > a) [a, b] = [b, a];
+    ans = op === "+" ? a + b : op === "−" ? a - b : a * b;
+    const set = new Set([ans]); while (set.size < 4) set.add(Math.abs(ans + rnd(11) - 5));
+    q.textContent = `${g.num(a)} ${op} ${g.num(b)} = ?`;
+    opts.innerHTML = shuffle([...set]).map(v => `<button type="button" class="btn ghost" data-v="${v}">${g.num(v)}</button>`).join(""); lock = false;
+  };
+  opts.addEventListener("click", e => {
+    const n = e.target.closest("[data-v]"); if (!n || g.paused() || lock) return; lock = true;
+    if (+n.dataset.v === ans) { score += 10; g.beep(820); n.style.background = "#059669"; } else { score = Math.max(0, score - 5); time -= 2; g.beep(160, .2); n.style.background = "#be123c"; }
+    g.after(.25, next);
+  });
+  next();
+  return { tick(dt) { time -= dt; g.hud(score, `⏱ ${g.num(Math.ceil(Math.max(0, time)))}`); if (time <= 0) g.end(score, g.L("সময় শেষ", "Time up")); } };
+}
+
+const TEXTS = {
+  bn: ["আমি প্রতিদিন নতুন কিছু শিখতে ভালোবাসি", "সকালের আলো ভারী সুন্দর লাগে", "ধৈর্য আর অনুশীলন সাফল্য আনে", "নদীর ধারে সবুজ গাছের সারি"],
+  en: ["practice makes a person faster every day", "the quick brown fox jumps over the lazy dog", "small steps lead to great results", "bright stars shine over the quiet river"]
+};
+function typing(stage, g) {
+  const lang = g.L("bn", "en"), line = pick(TEXTS[lang]).normalize("NFC");
+  const q = el(stage, ""); q.className = "card typing";
+  const inp = document.createElement("textarea"); inp.rows = 3; inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocorrect", "off"); inp.spellcheck = false; inp.placeholder = g.L("এখানে টাইপ করুন", "Type here"); stage.appendChild(inp);
+  const limit = { easy: 90, normal: 60, hard: 40 }[g.diff]; let time = limit, started = false, fin = false;
+  const good = v => { let n = 0; while (n < v.length && v[n] === line[n]) n++; return n; };
+  const paint = () => { const v = inp.value.normalize("NFC"), n = good(v); q.innerHTML = `<span class="plus">${line.slice(0, n)}</span>${v.length > n ? `<span class="minus">${line.slice(n, v.length)}</span>` : ""}${line.slice(Math.max(n, v.length))}`; };
+  const finish = () => {
+    if (fin) return; fin = true; const v = inp.value.normalize("NFC"), n = good(v), mins = Math.max(3, limit - time) / 60;
+    const acc = v.length ? n / v.length : 0, wpm = Math.round(n / 5 / mins * acc);
+    g.end(wpm, g.L(`${g.num(wpm)} শব্দ/মিনিট · নির্ভুলতা ${g.num(Math.round(acc * 100))}%`, `${wpm} WPM · ${Math.round(acc * 100)}% accuracy`));
+  };
+  inp.addEventListener("paste", e => e.preventDefault());
+  inp.addEventListener("drop", e => e.preventDefault());
+  inp.addEventListener("input", () => { if (g.paused()) return; started = true; paint(); if (inp.value.normalize("NFC") === line) finish(); });
+  const btn = el(stage, `<button type="button" class="btn block">${g.L("জমা দিন", "Submit")}</button>`); btn.onclick = () => { if (!g.paused() && started) finish(); };
+  paint();
+  return { tick(dt) { if (started) time -= dt; g.hud(good(inp.value.normalize("NFC")), `⏱ ${g.num(Math.ceil(Math.max(0, time)))}`); if (time <= 0) finish(); } };
+}
+
+function makeSudoku() {
+  const order = () => shuffle([0, 1, 2]).flatMap(b => shuffle([0, 1, 2]).map(r => b * 3 + r));
+  const rows = order(), cols = order(), nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  return rows.flatMap(r => cols.map(c => nums[(3 * (r % 3) + Math.floor(r / 3) + c) % 9]));
+}
+function solved(b) {
+  const ok = idx => new Set(idx.map(i => b[i]).filter(Boolean)).size === 9;
+  return [...Array(9).keys()].every(n => ok([...Array(9).keys()].map(k => n * 9 + k)) && ok([...Array(9).keys()].map(k => k * 9 + n)) && ok([...Array(9).keys()].map(k => (Math.floor(n / 3) * 3 + Math.floor(k / 3)) * 9 + (n % 3) * 3 + k % 3)));
+}
+function sudoku(stage, g) {
+  const sol = makeSudoku(), b = sol.slice(), holes = { easy: 30, normal: 40, hard: 50 }[g.diff];
+  shuffle([...Array(81).keys()]).slice(0, holes).forEach(i => b[i] = 0);
+  const fixed = b.map(Boolean); let sel = b.indexOf(0), time = 0, fin = false;
+  const grid = el(stage, ""); grid.className = "board sudoku"; grid.style.setProperty("--n", 9);
+  const draw = () => {
+    grid.innerHTML = b.map((v, i) => {
+      const clash = v && b.some((w, j) => j !== i && w === v && (j % 9 === i % 9 || Math.floor(j / 9) === Math.floor(i / 9) || (Math.floor(j / 27) === Math.floor(i / 27) && Math.floor(j % 9 / 3) === Math.floor(i % 9 / 3))));
+      return `<button type="button" data-i="${i}" class="cell ${fixed[i] ? "fixed" : ""} ${i === sel ? "sel" : ""} ${clash ? "bad" : ""} ${i % 3 === 2 && i % 9 !== 8 ? "br" : ""} ${Math.floor(i / 9) % 3 === 2 && i < 72 ? "bb" : ""}">${v || ""}</button>`;
+    }).join("");
+  };
+  const set = n => {
+    if (g.paused() || fin || fixed[sel]) return; b[sel] = n; draw(); g.beep(500, .04);
+    if (solved(b)) { fin = true; g.after(.6, () => g.end(Math.max(1000, 2000 - Math.floor(time)), g.L("পাজল সমাধান হয়েছে!", "Puzzle solved!"))); }
+  };
+  grid.addEventListener("click", e => { if (!g.paused() && e.target.dataset.i !== undefined) { sel = +e.target.dataset.i; draw(); } });
+  const p = el(stage, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button type="button" class="btn ghost sm" data-n="${n}">${n || "⌫"}</button>`).join("")); p.className = "nums";
+  p.addEventListener("click", e => { const n = e.target.dataset.n; if (n !== undefined) set(+n); });
+  g.key(e => { if (/^[0-9]$/.test(e.key)) set(+e.key); });
+  g.key(e => { if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); set(0); } });
+  draw();
+  return { tick(dt) { if (!fin) time += dt; g.hud(0, `⏱ ${g.num(Math.floor(time))} · ${g.L("খালি", "Empty")} ${g.num(b.filter(v => !v).length)}`); } };
+}
+
+/* বাস্কেটবল, পেনাল্টি, বোলিং */
+function basket(stage, g) {
+  const W = 360, H = 480, [c, x, at] = canvas(stage, W, H), R = { easy: 34, normal: 29, hard: 25 }[g.diff], BR = 13, G = 900;
+  let time = 45, score = 0, shots = 0, hoop = W / 2, t = 0, ball, start = null, aim = null;
+  const HY = 140, reset = () => ball = { x: 70 + rnd(220), y: 420, vx: 0, vy: 0, fly: false, scored: false, age: 0 };
+  reset();
+  c.addEventListener("pointerdown", e => { if (!g.paused() && !ball.fly) { start = at(e); aim = start; c.setPointerCapture(e.pointerId); } });
+  c.addEventListener("pointermove", e => { if (start) aim = at(e); });
+  c.addEventListener("pointercancel", () => start = null);
+  c.addEventListener("pointerup", e => {
+    if (!start || g.paused() || ball.fly) return; const p = at(e), dx = p[0] - start[0], dy = p[1] - start[1]; start = null;
+    if (dy > -30) return;
+    ball.vx = Math.max(-320, Math.min(320, dx * 2)); ball.vy = Math.max(-900, Math.min(-450, dy * 4.2)); ball.fly = true; shots++;
+  });
+  return {
+    tick(dt) {
+      time -= dt; t += dt;
+      if (g.diff !== "easy") hoop = W / 2 + Math.sin(t * (g.diff === "hard" ? 1.4 : .8)) * 90;
+      if (ball.fly) {
+        ball.age += dt;
+        for (let s = 0; s < 4; s++) {
+          const h = dt / 4, py = ball.y; ball.vy += G * h; ball.x += ball.vx * h; ball.y += ball.vy * h;
+          if (ball.x < BR || ball.x > W - BR) { ball.vx *= -.7; ball.x = Math.max(BR, Math.min(W - BR, ball.x)); }
+          for (const rx of [hoop - R, hoop + R]) {
+            const dx = ball.x - rx, dy = ball.y - HY, d = Math.hypot(dx, dy);
+            if (d < BR + 3 && d > 0) {
+              const nx = dx / d, ny = dy / d, dot = ball.vx * nx + ball.vy * ny;
+              ball.x = rx + nx * (BR + 3); ball.y = HY + ny * (BR + 3);
+              if (dot < 0) { ball.vx -= 1.6 * dot * nx; ball.vy -= 1.6 * dot * ny; g.beep(200, .04); }
+            }
+          }
+          if (!ball.scored && ball.vy > 0 && py < HY && ball.y >= HY && Math.abs(ball.x - hoop) < R - 4) { ball.scored = true; score += 10; g.beep(880, .2); }
+        }
+        if (ball.y > H + 30 || ball.age > 4) reset();
+      }
+      x.fillStyle = "#1f0f0a"; x.fillRect(0, 0, W, H); x.fillStyle = "#8a4b14"; x.fillRect(0, 440, W, 40);
+      x.strokeStyle = "#fff5"; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, 480, 90, Math.PI, 0); x.stroke();
+      x.fillStyle = "#fff2"; x.fillRect(hoop - 55, HY - 85, 110, 75); x.strokeStyle = "#fff"; x.strokeRect(hoop - 22, HY - 50, 44, 34);
+      x.strokeStyle = "#fff6"; x.lineWidth = 1.5; for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(hoop + i * R / 2, HY); x.lineTo(hoop + i * R / 3.4, HY + 40); x.stroke(); }
+      x.fillStyle = "#f97316"; x.beginPath(); x.arc(ball.x, ball.y, BR, 0, 7); x.fill(); x.strokeStyle = "#431407"; x.lineWidth = 2; x.beginPath(); x.moveTo(ball.x - BR, ball.y); x.lineTo(ball.x + BR, ball.y); x.moveTo(ball.x, ball.y - BR); x.lineTo(ball.x, ball.y + BR); x.stroke();
+      x.strokeStyle = "#ef4444"; x.lineWidth = 5; x.beginPath(); x.moveTo(hoop - R, HY); x.lineTo(hoop + R, HY); x.stroke();
+      if (start) { x.strokeStyle = "#FFD60A"; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(ball.x, ball.y); x.lineTo(ball.x + (aim[0] - start[0]), ball.y + (aim[1] - start[1])); x.stroke(); x.setLineDash([]); }
+      g.hud(score, `⏱ ${g.num(Math.ceil(Math.max(0, time)))} · ${g.L("উপরে সোয়াইপ করে ছুড়ুন", "Swipe up to shoot")}`);
+      if (time <= 0) g.end(score, g.L(`${g.num(shots)} শটে ${g.num(score / 10)} বাস্কেট`, `${score / 10} baskets from ${shots} shots`));
+    }
+  };
+}
+
+function football(stage, g) {
+  const W = 360, H = 440, [c, x] = canvas(stage, W, H), speed = { easy: .7, normal: 1, hard: 1.35 }[g.diff];
+  let shot = 0, goals = 0, saves = 0, phase = 0, t = 0, tx = 180, ty = 110, fly = 0, kx = 180, ky = 140, dive = [180, 140], msg = "", done = false;
+  const tap = () => {
+    if (g.paused() || done || phase > 1) return;
+    if (phase === 0) { phase = 1; t = 0; g.beep(500); return; }
+    phase = 2; fly = 0; shot++;
+    const read = Math.random() < { easy: .25, normal: .45, hard: .65 }[g.diff];
+    dive = read ? [tx + rnd(30) - 15, ty + rnd(20) - 10] : [pick([75, 180, 285]), pick([95, 150])];
+    g.beep(300, .15);
+  };
+  const btn = el(stage, `<button type="button" class="btn block">⚽ ${g.L("ট্যাপ করুন", "Tap")}</button>`).firstChild;
+  btn.addEventListener("click", tap); c.addEventListener("pointerdown", tap);
+  return {
+    tick(dt) {
+      t += dt * speed;
+      if (phase === 0) tx = 180 + Math.sin(t * 2.6) * 140;
+      if (phase === 1) ty = 120 + Math.sin(t * 3.4) * 75;
+      if (phase === 2) {
+        fly += dt * 1.9; kx += (dive[0] - kx) * Math.min(1, dt * 7 * speed); ky += (dive[1] - ky) * Math.min(1, dt * 7 * speed);
+        if (fly >= 1) {
+          fly = 1; phase = 3;
+          const post = tx < 46 || tx > 314 || ty < 58, saved = Math.hypot(tx - kx, ty - ky) < 46;
+          if (!post && !saved) { goals++; msg = g.L("গোল!", "GOAL!"); g.beep(880, .3); } else { saves++; msg = saved ? g.L("সেভ!", "SAVED!") : g.L("পোস্টে লেগে বাইরে", "Missed"); g.beep(150, .3); }
+          g.after(1.1, () => {
+            if (shot >= 5) { done = true; return g.end(goals * 20, g.L(`ফলাফল: গোল ${g.num(goals)}, মিস ${g.num(saves)}`, `Result: ${goals} goals, ${saves} missed`)); }
+            phase = 0; t = rnd(10); kx = 180; ky = 140; msg = "";
+          });
+        }
+      }
+      x.fillStyle = "#14532d"; x.fillRect(0, 0, W, H); for (let i = 0; i < 6; i++) { x.fillStyle = "#166534"; x.fillRect(0, 200 + i * 80, W, 40); }
+      x.strokeStyle = "#fff3"; x.lineWidth = 1; for (let i = 50; i < 320; i += 20) { x.beginPath(); x.moveTo(i, 45); x.lineTo(i, 195); x.stroke(); }
+      x.strokeStyle = "#fff"; x.lineWidth = 6; x.strokeRect(40, 45, 280, 155); x.lineWidth = 3; x.strokeRect(15, 200, 330, 110);
+      x.fillStyle = "#FBBF24"; x.beginPath(); x.roundRect(kx - 17, ky - 24, 34, 56, 10); x.fill(); x.fillRect(kx - 38, ky - 16, 76, 9);
+      x.fillStyle = "#fde68a"; x.beginPath(); x.arc(kx, ky - 36, 12, 0, 7); x.fill();
+      const bx = 180 + (tx - 180) * (phase >= 2 ? fly : 0), by = 380 + (ty - 380) * (phase >= 2 ? fly : 0);
+      text(x, "⚽", bx, by, 38 - (phase >= 2 ? fly * 14 : 0));
+      if (phase < 2) { x.strokeStyle = "#FFD60A"; x.lineWidth = 3; x.beginPath(); x.arc(tx, ty, 14, 0, 7); x.stroke(); }
+      if (msg) text(x, msg, 180, 260, 34);
+      const hint = phase === 0 ? g.L("ট্যাপ: দিক ঠিক করুন", "Tap: lock direction") : phase === 1 ? g.L("ট্যাপ: উচ্চতা ঠিক করে মারুন", "Tap: lock height and shoot") : "";
+      g.hud(goals * 20, `${g.L("শট", "Shot")} ${g.num(Math.min(5, shot + (phase < 2 ? 1 : 0)))}/${g.num(5)} · ${hint}`);
+    }
+  };
+}
+
+/* গোলাকার বস্তুর সংঘর্ষ (বোলিং ও পুল) */
+function collide(a, b, e) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
+  if (d >= min || d === 0) return false;
+  const nx = dx / d, ny = dy / d, over = min - d, ia = 1 / a.m, ib = 1 / b.m, sum = ia + ib;
+  a.x -= nx * over * ia / sum; a.y -= ny * over * ia / sum; b.x += nx * over * ib / sum; b.y += ny * over * ib / sum;
+  const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+  if (rel >= 0) return false;
+  const j = -(1 + e) * rel / sum;
+  a.vx -= j * ia * nx; a.vy -= j * ia * ny; b.vx += j * ib * nx; b.vy += j * ib * ny;
+  return true;
+}
+/* বোলিং স্কোর: n ফ্রেম, শেষ ফ্রেমে বোনাস বল */
+function bowlScore(rolls, n) {
+  let s = 0, i = 0;
+  for (let f = 0; f < n; f++) {
+    const a = rolls[i] || 0, b = rolls[i + 1] || 0, c = rolls[i + 2] || 0;
+    if (a === 10) { s += 10 + b + c; i += 1; } else if (a + b === 10) { s += 10 + c; i += 2; } else { s += a + b; i += 2; }
+  }
+  return s;
+}
+function bowling(stage, g) {
+  const W = 360, H = 520, FR = 5, [c, x, at] = canvas(stage, W, H);
+  const hook = { easy: 0, normal: 10, hard: 22 }[g.diff];
+  let rolls = [], frame = 1, inFrame = [], pins = [], ball, start = null, rolling = 0, done = false, msg = "", drift = 0;
+  const rack = () => {
+    pins = [];
+    for (let row = 0; row < 4; row++) for (let k = 0; k <= row; k++) { const px = 180 + (k - row / 2) * 38, py = 130 - row * 30; pins.push({ x: px, y: py, ox: px, oy: py, vx: 0, vy: 0, r: 9, m: 1.5 }); }
+  };
+  const newBall = () => { ball = { x: 180, y: 470, vx: 0, vy: 0, r: 15, m: 6 }; rolling = 0; drift = (rnd(2) ? 1 : -1) * hook; };
+  rack(); newBall();
+  c.addEventListener("pointerdown", e => { if (!g.paused() && !rolling && !done) { start = at(e); ball.x = Math.max(75, Math.min(285, start[0])); c.setPointerCapture(e.pointerId); } });
+  c.addEventListener("pointercancel", () => start = null);
+  c.addEventListener("pointerup", e => {
+    if (!start || g.paused() || rolling || done) return; const p = at(e), dx = p[0] - start[0], dy = p[1] - start[1]; start = null;
+    if (dy > -40) return;
+    const sp = Math.max(380, Math.min(760, -dy * 3)); ball.vy = -sp; ball.vx = dx / -dy * sp; rolling = .001; msg = "";
+  });
+  const down = p => Math.hypot(p.x - p.ox, p.y - p.oy) > 7;
+  const settle = () => {
+    const fallen = pins.filter(down).length; pins = pins.filter(p => !down(p)); pins.forEach(p => { p.vx = p.vy = 0; p.ox = p.x; p.oy = p.y; });
+    rolls.push(fallen); inFrame.push(fallen);
+    const total = inFrame.reduce((a, b) => a + b, 0), strike = inFrame[0] === 10, spare = !strike && inFrame.length >= 2 && inFrame[0] + inFrame[1] === 10;
+    msg = fallen === 10 && inFrame.length === 1 ? g.L("স্ট্রাইক!", "STRIKE!") : spare && inFrame.length === 2 ? g.L("স্পেয়ার!", "SPARE!") : `${g.num(fallen)} ${g.L("পিন", "pins")}`;
+    g.beep(fallen === 10 ? 880 : 420, .25);
+    let next = false, over = false;
+    if (frame < FR) next = strike || inFrame.length === 2 || total === 10;
+    else over = inFrame.length === 3 || (inFrame.length === 2 && !strike && !spare);
+    if (over) { done = true; const s = bowlScore(rolls, FR); g.after(1.2, () => g.end(s, g.L(`${g.num(FR)} ফ্রেম শেষ`, `${FR} frames complete`))); return; }
+    if (next) { frame++; inFrame = []; rack(); } else if (!pins.length) rack();
+    newBall();
+  };
+  return {
+    tick(dt) {
+      if (rolling) {
+        rolling += dt;
+        for (let s = 0; s < 5; s++) {
+          const h = dt / 5;
+          if (ball.y < 320 && ball.y > 0) ball.vx += drift * h * 3;
+          for (const b of [ball, ...pins]) { b.x += b.vx * h; b.y += b.vy * h; }
+          for (const p of pins) { p.vx *= 1 - 2.2 * h; p.vy *= 1 - 2.2 * h; }
+          pins.forEach((p, i) => { if (collide(ball, p, .8)) g.beep(260, .03); for (let j = i + 1; j < pins.length; j++) collide(p, pins[j], .85); });
+          if (ball.x < 68 || ball.x > 292) { ball.x = ball.x < 68 ? 55 : 305; ball.vx = 0; }
+        }
+        if (rolling > 3 || (ball.y < -30 && rolling > 1.8)) settle();
+      }
+      x.fillStyle = "#0f0806"; x.fillRect(0, 0, W, H); x.fillStyle = "#b7793a"; x.fillRect(68, 0, 224, H); x.fillStyle = "#0004"; x.fillRect(42, 0, 26, H); x.fillRect(292, 0, 26, H);
+      x.strokeStyle = "#0002"; for (let i = 96; i < 290; i += 28) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); }
+      for (const p of pins) { x.fillStyle = down(p) ? "#bbb" : "#fff"; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); x.strokeStyle = "#dc2626"; x.lineWidth = 3; x.beginPath(); x.arc(p.x, p.y, 4, 0, 7); x.stroke(); }
+      x.fillStyle = "#7f1d1d"; x.beginPath(); x.arc(ball.x, ball.y, ball.r, 0, 7); x.fill(); x.fillStyle = "#fff8"; x.beginPath(); x.arc(ball.x - 4, ball.y - 4, 3, 0, 7); x.fill();
+      if (msg) text(x, msg, 180, 270, 32);
+      g.hud(bowlScore(rolls, FR), `${g.L("ফ্রেম", "Frame")} ${g.num(frame)}/${g.num(FR)} · [${rolls.map(g.num).join(" ")}] · ${g.L("বল ধরে উপরে ছুড়ুন", "Drag up to bowl")}`);
+    }
+  };
+}
+
+/* ---------- ৮ বল পুল (সরল নিয়ম) ---------- */
+function pool(stage, g) {
+  const W = 360, H = 560, L0 = 24, R0 = 336, T0 = 24, B0 = 536, BR = 10;
+  const [c, x, at] = canvas(stage, W, H); c.classList.add("withctl");
+  const pockets = [[L0, T0], [R0, T0], [L0, H / 2], [R0, H / 2], [L0, B0], [R0, B0]];
+  const ball = (px, py, type) => ({ x: px, y: py, vx: 0, vy: 0, r: BR, m: 1, type, in: false });
+  const cue = ball(180, 420, "cue"), types = ["me", "cpu", "me", "cpu", "eight", "cpu", "me", "cpu", "me"];
+  const spots = [[180, 190], [169, 171], [191, 171], [158, 152], [180, 152], [202, 152], [169, 133], [191, 133], [180, 114]];
+  const balls = [cue, ...spots.map((s, i) => ball(s[0], s[1], types[i]))];
+  let turn = "me", moving = false, aim = -Math.PI / 2, potted = [], done = false, msg = g.L("আপনি হলুদ বল, CPU লাল। সবশেষে কালো।", "You: yellow. CPU: red. Black last.");
+  const left = t => balls.filter(b => b.type === t && !b.in).length;
+  const power = el(stage, `<label>${g.L("শটের জোর", "Power")}<input type="range" min="20" max="100" value="65"></label>`).querySelector("input");
+  const shoot = el(stage, `<button type="button" class="btn block">🎱 ${g.L("শট মারুন", "Shoot")}</button>`).firstChild;
+  const fire = (ang, p) => { cue.vx = Math.cos(ang) * p * 9; cue.vy = Math.sin(ang) * p * 9; moving = true; potted = []; msg = ""; g.beep(300); };
+  shoot.addEventListener("click", () => { if (!g.paused() && !moving && !done && turn === "me") fire(aim, +power.value); });
+  let drag = false;
+  const point = e => { if (g.paused() || moving || turn !== "me") return; const [px, py] = at(e); aim = Math.atan2(py - cue.y, px - cue.x); };
+  c.addEventListener("pointerdown", e => { drag = true; c.setPointerCapture(e.pointerId); point(e); });
+  c.addEventListener("pointermove", e => { if (drag) point(e); });
+  ["pointerup", "pointercancel"].forEach(n => c.addEventListener(n, () => drag = false));
+  const cpuShot = () => {
+    if (done) return;
+    const mine = left("cpu") ? "cpu" : "eight"; let best = null;
+    for (const b of balls.filter(b => b.type === mine && !b.in)) for (const [px, py] of pockets) {
+      const d = Math.hypot(px - b.x, py - b.y), gx = b.x - (px - b.x) / d * BR * 2, gy = b.y - (py - b.y) / d * BR * 2;
+      const d2 = Math.hypot(gx - cue.x, gy - cue.y), cut = Math.abs(Math.atan2(Math.sin(Math.atan2(py - b.y, px - b.x) - Math.atan2(gy - cue.y, gx - cue.x)), Math.cos(Math.atan2(py - b.y, px - b.x) - Math.atan2(gy - cue.y, gx - cue.x))));
+      const cost = cut * 300 + d + d2;
+      if (!best || cost < best.cost) best = { cost, ang: Math.atan2(gy - cue.y, gx - cue.x), p: Math.min(90, 32 + (d + d2) / 9 + cut * 18) };
+    }
+    const noise = { easy: .09, normal: .045, hard: .012 }[g.diff];
+    fire(best.ang + (Math.random() - .5) * 2 * noise, best.p);
+  };
+  const resolve = () => {
+    moving = false;
+    const scratch = potted.includes("cue"), eight = potted.includes("eight"), own = turn === "me" ? "me" : "cpu";
+    if (eight) {
+      done = true; const legal = !scratch && left(own) === 0, winner = legal ? own : own === "me" ? "cpu" : "me";
+      const s = winner === "me" ? 150 + left("cpu") * 10 : (4 - left("me")) * 10;
+      g.after(.8, () => g.end(s, winner === "me" ? g.L("আপনি জিতেছেন!", "You win!") : g.L("আপনি হেরেছেন", "You lose")));
+      return;
+    }
+    if (scratch) { cue.in = false; cue.x = 180; cue.y = 420; cue.vx = cue.vy = 0; while (balls.some(b => b !== cue && !b.in && Math.hypot(b.x - cue.x, b.y - cue.y) < BR * 2)) cue.x = 60 + rnd(240); }
+    if (scratch || !potted.includes(own)) turn = own === "me" ? "cpu" : "me";
+    msg = scratch ? g.L("ফাউল: সাদা বল পকেটে", "Foul: cue ball potted") : "";
+    if (turn === "cpu") g.after(1, cpuShot);
+  };
+  return {
+    tick(dt) {
+      if (moving) {
+        for (let s = 0; s < 8; s++) {
+          const h = dt / 8;
+          for (const b of balls) {
+            if (b.in) continue;
+            b.x += b.vx * h; b.y += b.vy * h;
+            const v = Math.hypot(b.vx, b.vy); if (v) { const nv = Math.max(0, v - (60 + v * .55) * h); b.vx *= nv / v; b.vy *= nv / v; }
+            if (pockets.some(p => Math.hypot(p[0] - b.x, p[1] - b.y) < 19)) { b.in = true; b.vx = b.vy = 0; potted.push(b.type); g.beep(700, .1); continue; }
+            if (b.x < L0 + BR) { b.x = L0 + BR; b.vx = Math.abs(b.vx) * .9; } if (b.x > R0 - BR) { b.x = R0 - BR; b.vx = -Math.abs(b.vx) * .9; }
+            if (b.y < T0 + BR) { b.y = T0 + BR; b.vy = Math.abs(b.vy) * .9; } if (b.y > B0 - BR) { b.y = B0 - BR; b.vy = -Math.abs(b.vy) * .9; }
+          }
+          for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) if (!balls[i].in && !balls[j].in) collide(balls[i], balls[j], .96);
+        }
+        if (balls.every(b => b.in || Math.hypot(b.vx, b.vy) < 3)) { balls.forEach(b => b.vx = b.vy = 0); resolve(); }
+      }
+      shoot.disabled = moving || turn !== "me" || done;
+      x.fillStyle = "#4a2410"; x.fillRect(0, 0, W, H); x.fillStyle = "#0f6b45"; x.fillRect(L0, T0, R0 - L0, B0 - T0);
+      x.fillStyle = "#000"; pockets.forEach(p => { x.beginPath(); x.arc(p[0], p[1], 16, 0, 7); x.fill(); });
+      if (!moving && turn === "me" && !done) {
+        x.strokeStyle = "#fff9"; x.lineWidth = 2; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(cue.x, cue.y); x.lineTo(cue.x + Math.cos(aim) * 140, cue.y + Math.sin(aim) * 140); x.stroke(); x.setLineDash([]);
+        const back = 16 + +power.value / 3; x.strokeStyle = "#eab308"; x.lineWidth = 5; x.beginPath(); x.moveTo(cue.x - Math.cos(aim) * back, cue.y - Math.sin(aim) * back); x.lineTo(cue.x - Math.cos(aim) * (back + 120), cue.y - Math.sin(aim) * (back + 120)); x.stroke();
+      }
+      for (const b of balls) if (!b.in) { x.fillStyle = { cue: "#fff", me: "#FFD60A", cpu: "#FF2D2D", eight: "#111" }[b.type]; x.beginPath(); x.arc(b.x, b.y, BR, 0, 7); x.fill(); if (b.type === "eight") text(x, "8", b.x, b.y, 11); }
+      if (msg) text(x, msg, 180, 300, 15);
+      g.hud((4 - left("me")) * 10, `${g.L("বাকি", "Left")}: ${g.L("আপনি", "You")} ${g.num(left("me"))}, CPU ${g.num(left("cpu"))} · ${turn === "me" ? g.L("আপনার চাল", "Your turn") : g.L("CPU এর চাল", "CPU turn")}`);
+    }
+  };
+}
+
+/* ---------- কার পার্কিং ---------- */
+function parking(stage, g) {
+  const W = 360, H = 500, CW = 34, CH = 60, [c, x] = canvas(stage, W, H);
+  const layout = {
+    easy: { slot: [180, 70], blocks: [[105, 70], [255, 70]] },
+    normal: { slot: [285, 70], blocks: [[210, 70], [135, 70], [120, 250], [165, 250], [210, 250]] },
+    hard: { slot: [75, 70], blocks: [[132, 70], [189, 70], [246, 70], [60, 260], [105, 260], [150, 260], [260, 180], [320, 340]] }
+  }[g.diff];
+  const car = { x: 180, y: 430, a: -Math.PI / 2, v: 0 }, held = {};
+  let time = 0, hits = 0, safe = 0, still = 0, done = false;
+  const p = pad(stage, [["left", "↺"], ["right", "↻"], ["rev", "▼"], ["gas", "▲"]]);
+  p.addEventListener("pointerdown", e => { const k = e.target.dataset.k; if (k) { held[k] = true; e.target.setPointerCapture(e.pointerId); } });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => p.addEventListener(n, e => { const k = e.target.dataset.k; if (k) held[k] = false; }));
+  g.key(e => { const k = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "gas", ArrowDown: "rev" }[e.key]; if (k) { e.preventDefault(); held[k] = e.type === "keydown"; } }, true);
+  const corners = (cx, cy, a) => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => [cx + Math.cos(a) * i * CH / 2 - Math.sin(a) * j * CW / 2, cy + Math.sin(a) * i * CH / 2 + Math.cos(a) * j * CW / 2]);
+  const overlap = (A, B) => [A, B].every(P => P.every((pt, i) => {
+    const q = P[(i + 1) % 4], nx = q[1] - pt[1], ny = pt[0] - q[0];
+    const a = A.map(v => v[0] * nx + v[1] * ny), b = B.map(v => v[0] * nx + v[1] * ny);
+    return Math.max(...a) >= Math.min(...b) && Math.max(...b) >= Math.min(...a);
+  }));
+  const walls = layout.blocks.map(b => corners(b[0], b[1], -Math.PI / 2));
+  const draw = (cx, cy, a, col) => { x.save(); x.translate(cx, cy); x.rotate(a); x.fillStyle = col; x.beginPath(); x.roundRect(-CH / 2, -CW / 2, CH, CW, 9); x.fill(); x.fillStyle = "#0009"; x.fillRect(4, -CW / 2 + 5, 11, CW - 10); x.fillStyle = "#fef08a"; x.fillRect(CH / 2 - 4, -CW / 2 + 3, 3, 7); x.fillRect(CH / 2 - 4, CW / 2 - 10, 3, 7); x.restore(); };
+  return {
+    tick(dt) {
+      time += dt; safe -= dt;
+      car.v += (held.gas ? 130 : held.rev ? -130 : 0) * dt; if (!held.gas && !held.rev) car.v *= 1 - 4 * dt;
+      car.v = Math.max(-65, Math.min(85, car.v));
+      const old = { x: car.x, y: car.y, a: car.a };
+      car.a += ((held.right ? 1 : 0) - (held.left ? 1 : 0)) * 2.4 * dt * Math.max(-1, Math.min(1, car.v / 40));
+      car.x += Math.cos(car.a) * car.v * dt; car.y += Math.sin(car.a) * car.v * dt;
+      const me = corners(car.x, car.y, car.a);
+      if (me.some(q => q[0] < 4 || q[0] > W - 4 || q[1] < 4 || q[1] > H - 4) || walls.some(w => overlap(me, w))) {
+        Object.assign(car, old); car.v = -car.v * .3;
+        if (safe <= 0) { hits++; safe = 1; g.beep(120, .25); }
+      }
+      const [sx, sy] = layout.slot, parked = Math.abs(car.x - sx) < 9 && Math.abs(car.y - sy) < 12 && Math.abs(Math.cos(car.a)) < .25 && Math.abs(car.v) < 8;
+      still = parked ? still + dt : 0;
+      x.fillStyle = "#2a2933"; x.fillRect(0, 0, W, H);
+      x.strokeStyle = parked ? "#34D399" : "#FBBF24"; x.lineWidth = 3; x.setLineDash([8, 6]); x.strokeRect(sx - 23, sy - 38, 46, 76); x.setLineDash([]); text(x, "P", sx, sy, 28, "#FBBF24");
+      layout.blocks.forEach((b, i) => draw(b[0], b[1], -Math.PI / 2, ["#FF7A00", "#0891b2", "#be123c"][i % 3]));
+      draw(car.x, car.y, car.a, safe > 0 ? "#f87171" : "#FF2D2D");
+      const s = Math.max(100, Math.round(1000 - time * 5 - hits * 150));
+      g.hud(s, `⏱ ${g.num(Math.floor(time))} · 💥 ${g.num(hits)}/${g.num(3)}`);
+      if (hits >= 3) g.end(0, g.L("তিনবার ধাক্কা লেগেছে", "Three collisions"));
+      else if (still > .8 && !done) { done = true; g.end(s, g.L("সফলভাবে পার্ক করেছেন!", "Parked successfully!")); }
+    }
+  };
+}
+
+/* ---------- দাবা ---------- */
+const START = "rnbqkbnrpppppppp" + ".".repeat(32) + "PPPPPPPPRNBQKBNR";
+const isW = p => p !== "." && p === p.toUpperCase();
+const inside = (r, f) => r >= 0 && r < 8 && f >= 0 && f < 8;
+const DIRS = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+DIRS.q = DIRS.k = [...DIRS.b, ...DIRS.r];
+function attacked(b, sq, byW) {
+  const r = sq >> 3, f = sq & 7, is = (rr, ff, t) => inside(rr, ff) && b[rr * 8 + ff] === (byW ? t.toUpperCase() : t);
+  const pr = byW ? r + 1 : r - 1;
+  if (is(pr, f - 1, "p") || is(pr, f + 1, "p")) return true;
+  if (DIRS.n.some(d => is(r + d[0], f + d[1], "n")) || DIRS.q.some(d => is(r + d[0], f + d[1], "k"))) return true;
+  for (const [set, types] of [[DIRS.b, "bq"], [DIRS.r, "rq"]]) for (const [dr, df] of set) {
+    let rr = r + dr, ff = f + df;
+    while (inside(rr, ff)) { const p = b[rr * 8 + ff]; if (p !== ".") { if (isW(p) === byW && types.includes(p.toLowerCase())) return true; break; } rr += dr; ff += df; }
+  }
+  return false;
+}
+const inCheck = (s, w) => attacked(s.b, s.b.indexOf(w ? "K" : "k"), !w);
+function apply(s, m) {
+  const b = s.b.slice(), p = b[m.from], t = p.toLowerCase(), target = b[m.to];
+  b[m.to] = m.promo ? (s.w ? "Q" : "q") : p; b[m.from] = ".";
+  if (m.ep !== undefined) b[m.ep] = ".";
+  if (m.castle) { b[m.castle[1]] = b[m.castle[0]]; b[m.castle[0]] = "."; }
+  let cr = s.cr;
+  const drop = c => cr = cr.replace(c, "");
+  if (p === "K") { drop("K"); drop("Q"); } if (p === "k") { drop("k"); drop("q"); }
+  for (const [sq, c] of [[63, "K"], [56, "Q"], [7, "k"], [0, "q"]]) if (m.from === sq || m.to === sq) drop(c);
+  return { b, w: !s.w, cr, ep: t === "p" && Math.abs(m.to - m.from) === 16 ? (m.from + m.to) / 2 : -1, half: t === "p" || target !== "." || m.ep !== undefined ? 0 : s.half + 1 };
+}
+function legal(s) {
+  const out = [], { b, w } = s;
+  b.forEach((p, from) => {
+    if (p === "." || isW(p) !== w) return;
+    const r = from >> 3, f = from & 7, t = p.toLowerCase();
+    const add = (to, extra) => out.push({ from, to, ...extra });
+    if (t === "p") {
+      const d = w ? -1 : 1, nr = r + d, promo = nr === 0 || nr === 7;
+      if (inside(nr, f) && b[nr * 8 + f] === ".") { add(nr * 8 + f, { promo }); if (r === (w ? 6 : 1) && b[(r + 2 * d) * 8 + f] === ".") add((r + 2 * d) * 8 + f); }
+      for (const df of [-1, 1]) {
+        if (!inside(nr, f + df)) continue; const to = nr * 8 + f + df;
+        if (b[to] !== "." && isW(b[to]) !== w) add(to, { promo }); else if (to === s.ep) add(to, { ep: r * 8 + f + df });
+      }
+      return;
+    }
+    for (const [dr, df] of DIRS[t]) {
+      let rr = r + dr, ff = f + df;
+      while (inside(rr, ff)) {
+        const to = rr * 8 + ff; if (b[to] !== "." && isW(b[to]) === w) break; add(to);
+        if (b[to] !== "." || t === "n" || t === "k") break; rr += dr; ff += df;
+      }
+    }
+    if (t === "k" && from === (w ? 60 : 4) && !attacked(b, from, !w)) {
+      const rook = w ? "R" : "r", free = a => a.every(i => b[from + i] === "."), calm = a => a.every(i => !attacked(b, from + i, !w));
+      if (s.cr.includes(w ? "K" : "k") && b[from + 3] === rook && free([1, 2]) && calm([1, 2])) add(from + 2, { castle: [from + 3, from + 1] });
+      if (s.cr.includes(w ? "Q" : "q") && b[from - 4] === rook && free([-1, -2, -3]) && calm([-1, -2])) add(from - 2, { castle: [from - 4, from - 1] });
+    }
+  });
+  return out.filter(m => !inCheck(apply(s, m), w));
+}
+const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0, ".": 0 };
+/* চালক পক্ষের দৃষ্টিতে মূল্যায়ন */
+function evaluate(s) {
+  let v = 0;
+  s.b.forEach((p, i) => { if (p === ".") return; const t = p.toLowerCase(), center = 3.5 - Math.max(Math.abs((i >> 3) - 3.5), Math.abs((i & 7) - 3.5)); v += (isW(p) ? 1 : -1) * (VAL[t] + (t === "k" ? -center * 8 : center * 6)); });
+  return s.w ? v : -v;
+}
+const ordered = (s, ms) => ms.sort((a, b) => VAL[s.b[b.to].toLowerCase()] - VAL[s.b[a.to].toLowerCase()]);
+function search(s, depth, alpha, beta) {
+  if (!depth) return evaluate(s);
+  const ms = legal(s);
+  if (!ms.length) return inCheck(s, s.w) ? -100000 - depth : 0;
+  for (const m of ordered(s, ms)) { const v = -search(apply(s, m), depth - 1, -beta, -alpha); if (v >= beta) return beta; if (v > alpha) alpha = v; }
+  return alpha;
+}
+function chessAI(s, diff) {
+  const ms = shuffle(legal(s));
+  if (diff === "easy" && Math.random() < .6) return pick(ms);
+  const depth = diff === "hard" ? 2 : 1; let best = null, bv = -Infinity;
+  for (const m of ordered(s, ms)) { const v = -search(apply(s, m), depth, -Infinity, -bv); if (v > bv) { bv = v; best = m; } }
+  return best;
+}
+const newChess = () => ({ b: START.split(""), w: true, cr: "KQkq", ep: -1, half: 0 });
+function chess(stage, g) {
+  let s = newChess(), moves = legal(s), sel = -1, last = null, over = false, seen = {};
+  const grid = el(stage, ""); grid.className = "chess";
+  const GL = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+  const draw = () => {
+    const targets = moves.filter(m => m.from === sel).map(m => m.to), check = inCheck(s, s.w) ? s.b.indexOf(s.w ? "K" : "k") : -1;
+    grid.innerHTML = s.b.map((p, i) => `<button type="button" data-i="${i}" aria-label="${"abcdefgh"[i & 7]}${8 - (i >> 3)}" class="${((i >> 3) + i) % 2 ? "dk" : "lt"}${i === sel ? " sel" : ""}${targets.includes(i) ? " to" : ""}${last && (i === last.from || i === last.to) ? " last" : ""}${i === check ? " chk" : ""}">${p === "." ? "" : `<span class="${isW(p) ? "wp" : "bp"}">${GL[p.toLowerCase()]}\uFE0E</span>`}</button>`).join("");
+    g.hud(0, s.w ? g.L("আপনার চাল (সাদা)", "Your move (white)") : g.L("CPU ভাবছে…", "CPU is thinking…"));
+  };
+  const finish = () => {
+    const key = s.b.join("") + s.w + s.cr + s.ep; seen[key] = (seen[key] || 0) + 1;
+    const bare = s.b.filter(p => p !== ".").every(p => "kK".includes(p));
+    if (moves.length && s.half < 100 && seen[key] < 3 && !bare) return false;
+    over = true; const mate = !moves.length && inCheck(s, s.w), win = mate && !s.w;
+    g.after(1, () => g.end(win ? 200 : mate ? 0 : 100, win ? g.L("কিস্তিমাত! আপনি জিতেছেন", "Checkmate! You win") : mate ? g.L("কিস্তিমাত। CPU জিতেছে", "Checkmate. CPU wins") : g.L("ড্র", "Draw")));
+    return true;
+  };
+  const play = m => {
+    s = apply(s, m); moves = legal(s); last = m; sel = -1; g.beep(s.w ? 320 : 560, .05); draw();
+    if (!finish() && !s.w) g.after(.35, () => play(chessAI(s, g.diff)));
+  };
+  grid.addEventListener("click", e => {
+    const n = e.target.closest("[data-i]"); if (!n || g.paused() || over || !s.w) return;
+    const i = +n.dataset.i, m = moves.find(m => m.from === sel && m.to === i);
+    if (m) return play(m);
+    sel = isW(s.b[i]) ? i : -1; draw();
+  });
+  draw();
+  return {};
+}
+
+/* ---------- ডেইলি চ্যালেঞ্জ: তারিখ অনুযায়ী একই প্রশ্ন ---------- */
+function dailyQuestions(seed) {
+  let a = seed;
+  const r = n => { a = (a * 48271) % 2147483647; return a % n; };
+  return Array.from({ length: 10 }, (_, i) => {
+    let q, ans;
+    if (i % 2) { const s = 2 + r(30), d = 2 + r(9); q = [s, s + d, s + 2 * d, s + 3 * d]; ans = s + 4 * d; }
+    else { const x = 3 + r(17), y = 3 + r(9), z = 1 + r(30); q = [x, "×", y, "+", z]; ans = x * y + z; }
+    const set = [ans]; while (set.length < 4) { const v = ans + r(13) - 6; if (!set.includes(v)) set.push(v); }
+    for (let k = 3; k > 0; k--) { const j = r(k + 1); [set[k], set[j]] = [set[j], set[k]]; }
+    return { q, ans, set, series: !!(i % 2) };
+  });
+}
+function daily(stage, g) {
+  const d = new Date(), qs = dailyQuestions(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+  let i = 0, score = 0, time = 90, lock = false;
+  const q = el(stage, ""); q.className = "question small-q";
+  const opts = el(stage, ""); opts.className = "grid2";
+  const show = () => {
+    const it = qs[i];
+    q.textContent = it.series ? it.q.map(g.num).join(", ") + ", ?" : it.q.map(v => typeof v === "number" ? g.num(v) : v).join(" ") + " = ?";
+    opts.innerHTML = it.set.map(v => `<button type="button" class="btn ghost" data-v="${v}">${g.num(v)}</button>`).join(""); lock = false;
+  };
+  opts.addEventListener("click", e => {
+    const n = e.target.closest("[data-v]"); if (!n || g.paused() || lock) return; lock = true;
+    const ok = +n.dataset.v === qs[i].ans; if (ok) score += 10; n.style.background = ok ? "#059669" : "#be123c"; g.beep(ok ? 820 : 160, .1);
+    g.after(.4, () => { if (++i === qs.length) g.end(score, g.L(`১০টির মধ্যে ${g.num(score / 10)}টি সঠিক`, `${score / 10} of 10 correct`)); else show(); });
+  });
+  show();
+  return { tick(dt) { time -= dt; g.hud(score, `⏱ ${g.num(Math.ceil(Math.max(0, time)))} · ${g.num(Math.min(10, i + 1))}/${g.num(10)}`); if (time <= 0) g.end(score, g.L("সময় শেষ", "Time up")); } };
+}
+
+/* ---------- নতুন ফিচার: কুইজ চ্যালেঞ্জ ---------- */
+const QUIZ_BANK = [
+  { bn: "বাংলাদেশের জাতীয় খেলা কী?", en: "What is the national sport of Bangladesh?", optsBn: ["কাবাডি", "ক্রিকেট", "ফুটবল", "হকি"], optsEn: ["Kabaddi", "Cricket", "Football", "Hockey"], ans: 0 },
+  { bn: "পৃথিবীর সবচেয়ে বড় মহাসাগর কোনটি?", en: "Which is the largest ocean on Earth?", optsBn: ["প্রশান্ত মহাসাগর", "আটলান্টিক মহাসাগর", "ভারত মহাসাগর", "আর্কটিক মহাসাগর"], optsEn: ["Pacific", "Atlantic", "Indian", "Arctic"], ans: 0 },
+  { bn: "HTML এর পূর্ণরূপ কী?", en: "What does HTML stand for?", optsBn: ["HyperText Markup Language", "High Transfer Text Link", "Home Tool Markup Language", "Hyperlink Text Mode"], optsEn: ["HyperText Markup Language", "High Transfer Text Link", "Home Tool Markup Language", "Hyperlink Text Mode"], ans: 0 },
+  { bn: "এক বছরে সাধারণত কয়টি দিন থাকে?", en: "How many days are in a common year?", optsBn: ["৩৬৫", "৩৬৬", "৩৬০", "৩৫৫"], optsEn: ["365", "366", "360", "355"], ans: 0 },
+  { bn: "সৌরজগতের সবচেয়ে বড় গ্রহ কোনটি?", en: "Which is the largest planet in our solar system?", optsBn: ["বৃহস্পতি", "মঙ্গল", "শুক্র", "শনি"], optsEn: ["Jupiter", "Mars", "Venus", "Saturn"], ans: 0 },
+  { bn: "বাংলাদেশের রাজধানী কোনটি?", en: "What is the capital of Bangladesh?", optsBn: ["ঢাকা", "চট্টগ্রাম", "খুলনা", "রাজশাহী"], optsEn: ["Dhaka", "Chattogram", "Khulna", "Rajshahi"], ans: 0 },
+  { bn: "পানির রাসায়নিক সংকেত কী?", en: "What is the chemical formula of water?", optsBn: ["H₂O", "CO₂", "O₂", "NaCl"], optsEn: ["H₂O", "CO₂", "O₂", "NaCl"], ans: 0 },
+  { bn: "বাংলাদেশের জাতীয় ফুল কোনটি?", en: "What is the national flower of Bangladesh?", optsBn: ["শাপলা", "গোলাপ", "পদ্ম", "জবা"], optsEn: ["Water lily", "Rose", "Lotus", "Hibiscus"], ans: 0 },
+  { bn: "সূর্য কোন দিকে ওঠে?", en: "In which direction does the sun rise?", optsBn: ["পূর্ব", "পশ্চিম", "উত্তর", "দক্ষিণ"], optsEn: ["East", "West", "North", "South"], ans: 0 },
+  { bn: "এক কিলোবাইটে (বাইনারি) কত বাইট?", en: "How many bytes are in one binary kilobyte?", optsBn: ["১০২৪", "১০০০", "৫১২", "২০৪৮"], optsEn: ["1024", "1000", "512", "2048"], ans: 0 },
+  { bn: "বাংলাদেশের স্বাধীনতা দিবস কবে?", en: "When is Bangladesh's Independence Day?", optsBn: ["২৬ মার্চ", "১৬ ডিসেম্বর", "২১ ফেব্রুয়ারি", "১৪ এপ্রিল"], optsEn: ["26 March", "16 December", "21 February", "14 April"], ans: 0 },
+  { bn: "CPU এর পূর্ণরূপ কী?", en: "What does CPU stand for?", optsBn: ["Central Processing Unit", "Central Program Utility", "Computer Personal Unit", "Control Power Unit"], optsEn: ["Central Processing Unit", "Central Program Utility", "Computer Personal Unit", "Control Power Unit"], ans: 0 },
+  { bn: "সবচেয়ে বড় স্থলচর প্রাণী কোনটি?", en: "Which is the largest land animal?", optsBn: ["হাতি", "জিরাফ", "গন্ডার", "জলহস্তী"], optsEn: ["Elephant", "Giraffe", "Rhinoceros", "Hippopotamus"], ans: 0 }
+];
+function quiz(stage, g) {
+  const qs = shuffle(QUIZ_BANK.slice()).slice(0, 5); /* প্রতি রাউন্ডে ৫টি, সর্বোচ্চ স্কোর ১০০ */
+  let idx = 0, score = 0, time = 60, lock = false;
+  const box = el(stage, ""); box.className = "card";
+  const opts = el(stage, ""); opts.className = "grid2";
+  const renderQ = () => {
+    const item = qs[idx];
+    const choices = g.L(item.optsBn, item.optsEn);
+    box.innerHTML = `<div class="small muted">${g.L("প্রশ্ন", "Question")} ${g.num(idx + 1)}/${g.num(qs.length)}</div><h3 style="margin-top:6px">${g.L(item.bn, item.en)}</h3>`;
+    opts.innerHTML = shuffle(choices.map((c, i) => `<button type="button" class="btn ghost" data-i="${i}">${c}</button>`)).join(""); /* সঠিক উত্তর আর সবসময় প্রথমে থাকবে না */
+    lock = false;
+  };
+  opts.addEventListener("click", e => {
+    const b = e.target.closest("[data-i]"); if (!b || g.paused() || lock) return;
+    lock = true;
+    const picked = +b.dataset.i;
+    const ok = picked === qs[idx].ans;
+    if (ok) { score += 20; g.beep(840, .12); b.style.background = "#059669"; }
+    else { g.beep(170, .18); b.style.background = "#be123c"; }
+    g.after(.45, () => {
+      idx++;
+      if (idx >= qs.length) g.end(score, g.L(`${g.num(qs.length)}টি প্রশ্নে স্কোর ${g.num(score)}`, `Scored ${score} across ${qs.length} questions`));
+      else renderQ();
+    });
+  });
+  renderQ();
+  return {
+    tick(dt) {
+      time -= dt;
+      g.hud(score, `⏱ ${g.num(Math.ceil(Math.max(0, time)))}`);
+      if (time <= 0) g.end(score, g.L("সময় শেষ", "Time up"));
+    }
+  };
+}
+
+const PLAY = { basket, football, bowling, pool, parking, chess, daily, quiz, car: racing(drawCar, 3), bike: racing(drawBike, 4), runner, target, tennis, ttt, "2048": g2048, memory, math, typing, sudoku };
+
+/* ---------- সাধারণ গেম কাঠামো ---------- */
+function skill(root, id, api) {
+  const { L, num } = api, rule = RULES[id]; let diff = "normal", stop = () => {};
+  const menu = () => {
+    stop(); root.innerHTML = "";
+    const hist = api.history(id);
+    const m = el(root, `<div class="card"><b>${L("কঠিনতা", "Difficulty")}</b><div class="chips">${[["easy", L("সহজ", "Easy")], ["normal", L("মাঝারি", "Normal")], ["hard", L("কঠিন", "Hard")]].map(d => `<button type="button" class="chip" data-d="${d[0]}" aria-pressed="${d[0] === diff}">${d[1]}</button>`).join("")}</div>
+      <button type="button" class="btn block" data-start>▶ ${L("খেলা শুরু", "Start game")}</button></div>
+      <div class="card small">${L(`পয়েন্ট পেতে ন্যূনতম স্কোর ${num(rule.min)}। সর্বোচ্চ ${num(rule.max)} পয়েন্ট (সহজ ৬০%, মাঝারি ৮০%, কঠিন ১০০%)। নতুন সেরা স্কোরে +১০। গেম থেকে দিনে সর্বোচ্চ ${num(api.cap)} পয়েন্ট।`, `Minimum score ${rule.min}. Up to ${rule.max} points (easy 60%, normal 80%, hard 100%). New personal best +10. Daily cap from games: ${api.cap}.`)}</div>
+      <div class="card between"><span>${L("ব্যক্তিগত সেরা", "Personal best")}</span><b>${num(api.best(id))}</b></div>
+      ${api.live ? "" : `<h2>${L("লিডারবোর্ড (নমুনা)", "Leaderboard (sample)")}</h2><div class="card list">${[["Tanvir", .9], ["Mim", .7], ["Sakib", .45]].map(r => [r[0], Math.round(rule.target * r[1])]).concat([[L("আপনি", "You"), api.best(id)]]).sort((a, b) => b[1] - a[1]).map((r, i) => `<div><span>${num(i + 1)}</span><span class="grow">${r[0]}</span><b>${num(r[1])}</b></div>`).join("")}</div>`}
+      <h2>${L("গেম ইতিহাস", "Game history")}</h2><div class="card list">${hist.slice(0, 5).map(h => `<div><span class="grow">${L("স্কোর", "Score")} ${num(h.score)}<br><small class="muted">${api.date(h.t)}</small></span><b class="plus">+${num(h.pts)}</b></div>`).join("") || `<div class="empty">${L("এখনও খেলেননি", "Not played yet")}</div>`}</div>`);
+    NexoraAds.banner(root);
+    m.addEventListener("click", e => {
+      const d = e.target.closest("[data-d]");
+      if (d) { diff = d.dataset.d; m.querySelectorAll("[data-d]").forEach(n => n.setAttribute("aria-pressed", n === d)); }
+      if (e.target.closest("[data-start]")) start();
+    });
+  };
+  const start = () => {
+    stop(); root.innerHTML = "";
+    document.body.classList.add("playing");
+    let paused = false, over = false, raf = 0, last = 0, timers = [];
+    const keys = [];
+    const bar = el(root, `<div class="between"><span>${L("স্কোর", "Score")}: <b data-score>0</b><br><small class="muted" data-info></small></span><span class="row">
+      <button type="button" class="iconbtn" data-b="pause" aria-label="${L("বিরতি", "Pause")}">⏸</button><button type="button" class="iconbtn" data-b="restart" aria-label="${L("আবার শুরু", "Restart")}">↻</button>
+      <button type="button" class="iconbtn" data-b="sound" aria-label="${L("শব্দ", "Sound")}">${api.sound() ? "🔊" : "🔇"}</button><button type="button" class="iconbtn" data-b="quit" aria-label="${L("বন্ধ", "Quit")}">✕</button></span></div>`);
+    const stage = el(root, ""); stage.className = "stage";
+    const veil = el(root, `<div class="card center"><div class="pop">⏸</div><h2>${L("বিরতি", "Paused")}</h2><button type="button" class="btn block">▶ ${L("চালিয়ে যান", "Resume")}</button></div>`); veil.hidden = true;
+    const setPause = v => { if (over) return; paused = v; veil.hidden = !v; stage.hidden = v; if (!v) last = performance.now(); };
+    veil.querySelector("button").onclick = () => setPause(false);
+    bar.addEventListener("click", e => {
+      const b = e.target.closest("[data-b]"); if (!b) return;
+      if (b.dataset.b === "pause") setPause(!paused);
+      if (b.dataset.b === "restart") start();
+      if (b.dataset.b === "quit") menu();
+      if (b.dataset.b === "sound") b.textContent = api.toggleSound() ? "🔊" : "🔇";
+    });
+    const onHide = () => { if (document.hidden) setPause(true); };
+    document.addEventListener("visibilitychange", onHide);
+    const scoreEl = bar.querySelector("[data-score]"), infoEl = bar.querySelector("[data-info]");
+    stop = () => {
+      over = true; document.body.classList.remove("playing"); cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onHide);
+      keys.forEach(([n, f]) => document.removeEventListener(n, f));
+    };
+    const g = {
+      diff, L, num, paused: () => paused || over, beep: (f, d) => beep(api.sound(), f, d),
+      hud(s, info) { const a = num(s); if (scoreEl.textContent !== a) scoreEl.textContent = a; if (infoEl.textContent !== info) infoEl.textContent = info; },
+      after(sec, fn) { timers.push({ sec, fn }); },
+      key(fn, up) { const h = e => { if (!over && (!paused || e.type === "keyup")) fn(e); }; (up ? ["keydown", "keyup"] : ["keydown"]).forEach(n => { document.addEventListener(n, h); keys.push([n, h]); }); },
+      end(score, message) {
+        if (over) return; stop();
+        const r = api.finish(id, score, rule, DIFF_MULT[diff]);
+        root.innerHTML = "";
+        const result = () => {
+        if (!root.isConnected) return;
+        const o = el(root, `<div class="card center"><div class="pop">${r.pts ? "🏆" : "🎮"}</div><h2>${L("গেম শেষ", "Game over")}</h2><p class="muted">${message}</p><div class="big">${num(score)}</div>
+          <p>${r.isBest ? "⭐ " + L("নতুন ব্যক্তিগত সেরা!", "New personal best!") : L("সেরা", "Best") + ": " + num(r.best)}</p>
+          <p class="${r.pts ? "plus" : "muted"}">${r.pts ? "+" + num(r.pts) + " " + L("গেম পয়েন্ট", "Game Points") : score < rule.min ? L(`ন্যূনতম স্কোর ${num(rule.min)} পূরণ হয়নি`, `Below minimum score ${rule.min}`) : L("আজকের পয়েন্ট সীমা পূর্ণ", "Daily point cap reached")}</p>
+          <div class="grid2" style="margin-top:12px"><button type="button" class="btn" data-again>${L("আবার খেলুন", "Play again")}</button><button type="button" class="btn ghost" data-menu>${L("গেম মেনু", "Game menu")}</button></div></div>`);
+        o.querySelector("[data-again]").onclick = start; o.querySelector("[data-menu]").onclick = menu;
+        beep(api.sound(), r.pts ? 900 : 200, .3); window.scrollTo(0, 0);
+        };
+        NexoraAds.between(result);
+      }
+    };
+    const game = PLAY[id](stage, g);
+    const loop = now => {
+      if (over) return;
+      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      if (!paused) {
+        timers.forEach(t => t.sec -= dt);
+        const due = timers.filter(t => t.sec <= 0); timers = timers.filter(t => t.sec > 0); due.forEach(t => { if (!over) t.fn(); });
+        if (!over && game.tick) game.tick(dt);
+      }
+      if (!over) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    window.scrollTo(0, 0);
+  };
+  menu();
+  return () => stop();
+}
+
+/* ---------- রিওয়ার্ড গেম ---------- */
+function luck(root, id, api) {
+  const { L, num } = api, cfg = LUCK[id]; let alive = true, timer = 0, raf = 0;
+  const later = (ms, fn) => { timer = setTimeout(() => alive && fn(), ms); };
+  const left = () => Math.max(0, cfg.limit + api.bonus(id) - api.usedToday(id));
+  const view = () => {
+    clearTimeout(timer); root.innerHTML = "";
+    const stage = el(root, ""); stage.className = "stage";
+    const out = el(root, ""); out.className = "result";
+    const info = el(root, `<div class="card between"><span>${L("আজ বাকি", "Left today")}</span><b data-left>${num(left())}</b></div>
+      <div class="card small">${L(`দিনে ${num(cfg.limit)} বার। পুরস্কার শুধু গেম পয়েন্ট, টাকা নয়। খেলতে টাকা লাগে না।`, `${cfg.limit} plays per day. Prizes are Game Points only, not cash. Free to play.`)}<br>${L("সম্ভাব্য পুরস্কার", "Possible prizes")}: ${(cfg.prizes || [50, 10, 2]).map(num).join(", ")}${cfg.prizes ? L(" (প্রতিটির সমান সম্ভাবনা)", " (equally likely)") : ""}</div>
+      <h2>${L("ইতিহাস", "History")}</h2><div class="card list" data-hist></div>`);
+    const refresh = () => {
+      info.querySelector("[data-left]").textContent = num(left());
+      info.querySelector("[data-hist]").innerHTML = api.history(id).slice(0, 5).map(h => `<div><span class="grow">${api.date(h.t)}</span><b class="plus">+${num(h.pts)}</b></div>`).join("") || `<div class="empty">${L("এখনও খেলেননি", "Not played yet")}</div>`;
+    };
+    const reveal = (pts, saved) => { if (!saved) api.luckResult(id, pts); out.innerHTML = `<div class="card center"><div class="pop">${pts ? "🎉" : "🙂"}</div><h2>${pts ? "+" + num(pts) + " " + L("গেম পয়েন্ট", "Game Points") : L("এবার কিছু পাননি", "No prize this time")}</h2></div>`; beep(api.sound(), pts ? 900 : 220, .25); refresh(); };
+    refresh();
+    NexoraAds.banner(root);
+    const none = () => L("আজকের সীমা শেষ। কাল আবার আসুন।", "Daily limit reached. Come back tomorrow.");
+    return { stage, out, reveal, none, refresh };
+  };
+  if (id === "spin") {
+    const v = view(), n = cfg.prizes.length, seg = 360 / n;
+    const [c, x] = canvas(el(v.stage, ""), 320, 320);
+    cfg.prizes.forEach((p, i) => {
+      const a = (i * seg - 90 - seg / 2) * Math.PI / 180;
+      x.fillStyle = ["#FF7A00", "#FF2D2D", "#0891b2", "#7f1d1d"][i % 4]; x.beginPath(); x.moveTo(160, 160); x.arc(160, 160, 155, a, a + seg * Math.PI / 180); x.fill();
+      const m = a + seg * Math.PI / 360; text(x, num(p), 160 + Math.cos(m) * 110, 160 + Math.sin(m) * 110, 24);
+    });
+    const wrap = c.parentNode; wrap.className = "wheel"; c.insertAdjacentHTML("beforebegin", '<div class="pin">▼</div>');
+    const btn = el(v.stage, '<button type="button" class="btn block"></button>').firstChild;
+    const ad = el(v.stage, `<button type="button" class="btn ghost block">📺 ${L("বিজ্ঞাপন দেখে ১টি বাড়তি স্পিন", "Watch an ad for 1 extra spin")}</button>`).firstChild;
+    let rot = 0, busy = false;
+    const label = () => {
+      if (!alive) return; const wait = Math.ceil((api.lastPlay(id) + cfg.cooldown * 1000 - Date.now()) / 1000);
+      btn.disabled = busy || !left() || wait > 0; ad.disabled = busy || api.bonus(id) >= 3 || left() > 0;
+      btn.textContent = !left() ? L("আজকের স্পিন শেষ", "No spins left") : wait > 0 ? L(`অপেক্ষা ${num(wait)} সে.`, `Wait ${wait}s`) : "🎡 " + L("স্পিন করুন", "Spin");
+    };
+    btn.onclick = () => {
+      if (busy || !left()) return; busy = true; v.out.innerHTML = ""; label();
+      const i = rnd(n); api.luckResult(id, cfg.prizes[i]); v.refresh(); rot += 360 * 5 + ((360 - i * seg - rot % 360) + 360) % 360;
+      c.style.transform = `rotate(${rot}deg)`;
+      later(3600, () => { busy = false; v.reveal(cfg.prizes[i], true); label(); });
+    };
+    ad.onclick = () => {
+      busy = true; label();
+      NexoraAds.rewarded(ok => { if (!alive) return; busy = false; if (ok) { api.addBonus(id); v.refresh(); v.out.innerHTML = ""; } else v.out.innerHTML = `<p class="center muted">${L("বিজ্ঞাপন পুরো দেখা হয়নি বা এখন নেই", "Ad not completed or unavailable")}</p>`; label(); });
+    };
+    label(); raf = setInterval(label, 500);
+  }
+  if (id === "box") {
+    const v = view();
+    const boxes = el(v.stage, [["🎁", L("গিফট", "Gift")], ["💝", L("হার্ট", "Heart")], ["💎", L("ডায়মন্ড", "Diamond")]].map(b => `<button type="button" class="card box"><span>${b[0]}</span>${b[1]}</button>`).join("")); boxes.className = "grid3";
+    let busy = false;
+    boxes.addEventListener("click", e => {
+      const b = e.target.closest(".box"); if (!b || busy) return;
+      if (!left()) { v.out.textContent = v.none(); return; }
+      busy = true; v.out.innerHTML = ""; b.classList.add("shake"); beep(api.sound(), 440, .3);
+      const prize = pick(cfg.prizes); api.luckResult(id, prize);
+      later(900, () => { b.classList.remove("shake"); busy = false; v.reveal(prize, true); });
+    });
+  }
+  if (id === "scratch") {
+    const setup = () => {
+      const v = view();
+      if (!left()) { v.out.innerHTML = `<div class="card center">${v.none()}</div>`; return; }
+      /* একই দিনে অসমাপ্ত কার্ড আবার এলে পুরস্কার বদলাবে না */
+      const prize = api.card(() => pick(cfg.prizes)), wrap = el(v.stage, ""); wrap.className = "scratch";
+      el(wrap, `<div class="big">${prize ? "+" + num(prize) : "🙂"}</div>`).className = "under";
+      const [c, x, at] = canvas(wrap, 320, 190);
+      const gr = x.createLinearGradient(0, 0, 320, 190); gr.addColorStop(0, "#FF7A00"); gr.addColorStop(1, "#FF2D2D"); x.fillStyle = gr; x.fillRect(0, 0, 320, 190);
+      text(x, L("এখানে ঘষুন", "Scratch here"), 160, 95, 24);
+      let down = false, done = false; const cells = new Set();
+      const rub = e => {
+        if (!down || done) return; const [px, py] = at(e); x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(px, py, 24, 0, 7); x.fill();
+        if (px >= 0 && px < 320 && py >= 0 && py < 190) cells.add(Math.floor(px / 40) + "," + Math.floor(py / 38));
+        if (cells.size >= 20) { done = true; api.cardDone(); x.clearRect(0, 0, 320, 190); v.reveal(prize, true); const n = el(v.out, `<button type="button" class="btn block">${L("নতুন কার্ড", "New card")}</button>`); n.onclick = setup; }
+      };
+      c.addEventListener("pointerdown", e => { down = true; c.setPointerCapture(e.pointerId); rub(e); });
+      c.addEventListener("pointermove", rub); c.addEventListener("pointerup", () => down = false);
+    };
+    setup();
+  }
+  if (id === "number") {
+    const v = view();
+    el(v.stage, `<p class="center">${L("১ থেকে ১০ এর একটি সংখ্যা বেছে নিন। হুবহু মিললে ৫০, এক ঘর দূরে হলে ১০, অন্যথায় ২ পয়েন্ট।", "Pick 1–10. Exact match 50, one away 10, otherwise 2 points.")}</p>`);
+    const g = el(v.stage, Array.from({ length: 10 }, (_, i) => `<button type="button" class="btn ghost" data-n="${i + 1}">${num(i + 1)}</button>`).join("")); g.className = "nums";
+    g.addEventListener("click", e => {
+      const b = e.target.closest("[data-n]"); if (!b) return;
+      if (!left()) { v.out.textContent = v.none(); return; }
+      const draw = 1 + rnd(10), d = Math.abs(draw - +b.dataset.n);
+      v.reveal(d === 0 ? 50 : d === 1 ? 10 : 2);
+      v.out.insertAdjacentHTML("beforeend", `<p class="center">${L("লাকি নাম্বার ছিল", "The lucky number was")} <b>${num(draw)}</b></p>`);
+    });
+  }
+  return () => { alive = false; clearTimeout(timer); clearInterval(raf); };
+}
+
+window.NexoraGames = {
+  has: id => !!(PLAY[id] || LUCK[id]),
+  rules: RULES,
+  mount: (root, id, api) => (LUCK[id] ? luck : skill)(root, id, api)
+};
+})();
+</script>
+<script>
+/* NEXORA PLAY — ইউজার অ্যাপ
+   Firebase কনফিগ খালি থাকলে ডেমো মোড। টাকার ব্যালেন্স কখনো ক্লায়েন্ট থেকে লেখা হয় না। */
+(function () {
+"use strict";
+const CFG = window.NEXORA_CONFIG;
+const CLOUD = window.NexoraCloud; let LIVE = CLOUD.enabled; const MONEY = CFG.SHOW_MONEY !== false;
+let KEY = LIVE ? "nexora_live_v1" : "nexora_demo_v1";
+const DAY = 864e5;
+
+/* ---------- স্টোরেজ ---------- */
+let db = { users: {}, session: null, lang: "bn", theme: "action", themeV: 2, sound: true };
+try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+/* প্রথমবার শুরু হলে ডিফল্ট থিম "action" সেট করা হয়; পরে বদলালে সেটাই থাকে */
+if (!db.themeV) { db.theme = "action"; db.themeV = 2; }
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(LIVE ? { lang: db.lang, theme: db.theme, themeV: db.themeV, sound: db.sound } : db)); } catch (e) { toast(L("ডেটা সেভ করা যায়নি", "Could not save data")); }
+  const u = LIVE && me();
+  if (u) CLOUD.push(u).catch(() => toast(L("সার্ভারে সেভ করা যায়নি", "Could not sync with the server")));
+};
+
+/* ---------- সহায়ক ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const L = (bn, en) => db.lang === "en" ? en : bn;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const loc = () => db.lang === "en" ? "en-GB" : "bn-BD";
+const num = n => Number(n).toLocaleString(loc());
+const money = n => "৳" + num(n);
+const date = t => new Date(t).toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" });
+const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const uid = p => p + Math.random().toString(36).slice(2, 8).toUpperCase();
+const me = () => db.session && db.users[db.session.email];
+/* শুধু ডেমোর জন্য হ্যাশ; আসল অথেনটিকেশন Phase 7 এ Firebase করবে */
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+function modal(html) {
+  const m = $("#modal");
+  m.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`;
+  m.hidden = false;
+}
+const closeModal = () => { $("#modal").hidden = true; };
+function copy(text) {
+  const fallback = () => {
+    const a = document.createElement("textarea"); a.value = text; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    a.remove();
+    ok ? toast(L("কপি হয়েছে", "Copied")) : modal(`<h3>${L("নিজে কপি করুন", "Copy manually")}</h3><p class="code small">${esc(text)}</p><button class="btn block" data-act="close">OK</button>`);
+  };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast(L("কপি হয়েছে", "Copied")), fallback) : fallback();
+}
+
+/* ---------- আইকন ---------- */
+const P = {
+  home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
+  games: "M7 7h10a5 5 0 015 5v2a3 3 0 01-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 012 14v-2a5 5 0 015-5zM7 10v3M5.5 11.5h3M16 10.5h.01M18 12.5h.01",
+  friends: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7.5M18 14.5a7 7 0 014 6.5",
+  wallet: "M3 7a2 2 0 012-2h13v4M3 7v11a2 2 0 002 2h15a1 1 0 001-1v-9a1 1 0 00-1-1H5a2 2 0 01-2-2zM17 14.5h.01",
+  profile: "M12 12a5 5 0 100-10 5 5 0 000 10zM3 22a9 9 0 0118 0",
+  bell: "M18 9a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21h4",
+  back: "M15 5l-7 7 7 7"
+};
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ---------- গেম ক্যাটালগ ---------- */
+const CATS = { reward: ["রিওয়ার্ড", "Reward"], arcade: ["3D / আর্কেড", "3D / Arcade"], skill: ["স্কিল", "Skill"] };
+const GAMES = [
+  ["spin","🎡","reward","লাকি স্পিন হুইল","Lucky Spin Wheel",0,"চাকা ঘুরিয়ে গেম পয়েন্ট জিতুন। দৈনিক সীমা থাকবে।","Spin the wheel for Game Points, within a daily limit."],
+  ["box","🎁","reward","মিস্ট্রি রিওয়ার্ড বক্স","Mystery Reward Box",0,"তিনটি বক্সের একটি খুলুন।","Open one of three boxes."],
+  ["scratch","🎫","reward","স্ক্র্যাচ কার্ড","Scratch Card",0,"কার্ড ঘষে লুকানো পয়েন্ট দেখুন।","Scratch to reveal hidden points."],
+  ["number","🔢","reward","লাকি নাম্বার","Lucky Number",0,"একটি সংখ্যা বেছে নিন।","Pick a number."],
+  ["car","🏎️","arcade","কার রেসিং","Car Racing",100,"স্টিয়ারিং, গতি ও ব্রেক দিয়ে বাধা এড়িয়ে ফিনিশ করুন।","Steer, accelerate and brake past obstacles to the finish."],
+  ["basket","🏀","arcade","বাস্কেটবল","Basketball",50,"সোয়াইপ করে বল ছুড়ুন, সময় শেষের আগে স্কোর করুন।","Swipe to shoot before time runs out."],
+  ["football","⚽","arcade","পেনাল্টি শুটআউট","Penalty Shootout",80,"গোলকিপারকে ফাঁকি দিয়ে গোল করুন।","Beat the goalkeeper."],
+  ["bowling","🎳","arcade","বোলিং","Bowling",70,"বল নিয়ন্ত্রণ করে সব পিন ফেলুন।","Control the ball and knock down the pins."],
+  ["pool","🎱","arcade","৮ বল পুল","8 Ball Pool",120,"লক্ষ্য ঠিক করে কিউ দিয়ে বল পকেটে ফেলুন।","Aim the cue and pocket the balls."],
+  ["bike","🏍️","arcade","বাইক রেসিং","Bike Racing",100,"রাস্তার বাধা এড়িয়ে যত দূর পারেন চালান।","Ride as far as you can."],
+  ["target","🎯","arcade","টার্গেট চ্যালেঞ্জ","Target Challenge",60,"চলমান লক্ষ্যে নির্ভুলভাবে ট্যাপ করুন।","Tap moving targets accurately."],
+  ["parking","🅿️","arcade","কার পার্কিং","Car Parking",50,"ধাক্কা না লাগিয়ে নির্দিষ্ট জায়গায় পার্ক করুন।","Park without collisions."],
+  ["tennis","🏓","arcade","টেবিল টেনিস","Table Tennis",80,"প্যাডেল সরিয়ে বল ফেরত দিন।","Move your paddle and return the ball."],
+  ["runner","🏃","arcade","এন্ডলেস রানার","Endless Runner",100,"লাফ ও স্লাইড দিয়ে বাধা পেরিয়ে দৌড়ান।","Jump and slide past obstacles."],
+  ["chess","♟️","skill","দাবা","Chess",0,"প্রতিপক্ষের রাজাকে কিস্তিমাত করুন।","Checkmate your opponent."],
+  ["sudoku","🧩","skill","সুডোকু","Sudoku",0,"প্রতি সারি, কলাম ও ঘরে ১–৯ বসান।","Fill each row, column and box with 1–9."],
+  ["2048","🟧","skill","২০৪৮ পাজল","2048 Puzzle",0,"একই সংখ্যা মিলিয়ে ২০৪৮ বানান।","Merge tiles to reach 2048."],
+  ["typing","⌨️","skill","টাইপিং চ্যালেঞ্জ","Typing Challenge",0,"দ্রুত ও নির্ভুল টাইপ করুন।","Type fast and accurately."],
+  ["memory","🧠","skill","মেমোরি চ্যালেঞ্জ","Memory Challenge",0,"একই রকম কার্ডের জোড়া মেলান।","Match the card pairs."],
+  ["math","➗","skill","ম্যাথ কুইজ","Math Quiz",0,"সময়ের মধ্যে অঙ্কের উত্তর দিন।","Solve questions against the clock."],
+  ["ttt","❌","skill","টিক ট্যাক টো","Tic Tac Toe",0,"এক সারিতে তিনটি চিহ্ন বসান।","Get three in a row."],
+  ["daily","📅","skill","ডেইলি চ্যালেঞ্জ","Daily Challenge",0,"প্রতিদিন নতুন একটি চ্যালেঞ্জ।","A new challenge every day."],
+  ["quiz","❓","skill","কুইজ চ্যালেঞ্জ","Quiz Challenge",70,"সাধারণ জ্ঞান ও প্রযুক্তির প্রশ্নের সঠিক উত্তর দিন।","Answer general and tech trivia accurately."]
+].map(([id, e, cat, bn, en, pts, howBn, howEn], i) => ({ id, e, cat, bn, en, pts, howBn, howEn, h: (350 + (i * 17) % 55) % 360 }));
+const gameCard = g => `<a class="game" href="#game-${g.id}"><div class="art" style="--h:${g.h}">${g.e}</div><div>${L(g.bn, g.en)}<small>${NexoraGames.has(g.id) ? "▶ " + L("খেলুন", "Play") : "🔒 " + L("শীঘ্রই", "Soon")}</small></div></a>`;
+
+/* ---------- ব্যবহারকারী ও হিসাব ---------- */
+function newUser(name, email, pass, referredBy) {
+  const now = Date.now();
+  return {
+    name, email, pass: hash(pass), referredBy, id: uid("NXP-"), code: uid("NX"), joined: now, verified: false, photo: "",
+    /* নমুনা লেজার: ডেমোতে সব স্ক্রিন দেখার জন্য */
+    credits: [
+      { id: uid("TX"), t: now - 6 * DAY, amt: 1000, bn: "ডেমো ওয়েলকাম ব্যালেন্স", en: "Demo welcome balance" },
+      { id: uid("TX"), t: now - 3 * DAY, amt: 80, bn: "রেফারেল কমিশন (১০%) — নমুনা", en: "Referral commission (10%) — sample", ref: true },
+      { id: uid("TX"), t: now - 1 * DAY, amt: 40, bn: "রেফারেল কমিশন (৫%) — নমুনা", en: "Referral commission (5%) — sample", ref: true }
+    ],
+    withdrawals: [], points: [], checkins: [], milestones: [], tickets: [],
+    referrals: [
+      { name: "Rafi (নমুনা)", t: now - 4 * DAY, status: "success", earned: 120 },
+      { name: "Nadia (নমুনা)", t: now - 1 * DAY, status: "pending", earned: 0 }
+    ],
+    notes: [
+      { t: now, type: "🎁", bn: "দৈনিক বোনাস নিতে ভুলবেন না", en: "Don't forget your daily bonus", read: false },
+      { t: now - DAY, type: "🎮", bn: "২৩টি গেম এখন খেলা যায়", en: "All 23 games are now playable", read: false },
+      { t: now - 2 * DAY, type: "📢", bn: "স্বাগতম! এটি ডেমো সংস্করণ, কোনো আসল টাকা নেই।", en: "Welcome! This is a demo with no real money.", read: false }
+    ]
+  };
+}
+function liveUser(name, uidValue, referredBy) {
+  const short = uidValue.slice(0, 6).toUpperCase();
+  return { name, id: "NXP-" + short, code: "NX" + short, referredBy, joined: Date.now(), photo: "", points: [], plays: [], checkins: [], milestones: [],
+    notes: [{ t: Date.now(), type: "📢", bn: "NEXORA PLAY তে স্বাগতম!", en: "Welcome to NEXORA PLAY!", read: false }] };
+}
+const sum = a => (a || []).reduce((s, x) => s + (Number(x.amt) || 0), 0);
+function wallet(u) {
+  const total = sum(u.credits);
+  const out = sum((u.withdrawals || []).filter(w => w.status !== "rejected"));
+  const pending = sum((u.withdrawals || []).filter(w => ["pending", "processing", "approved"].includes(w.status)));
+  const available = total - out;
+  const today = dayKey();
+  return { total, available, pending, current: available + pending,
+    today: sum((u.credits || []).filter(c => dayKey(c.t) === today)), points: sum(u.points) };
+}
+const note = (u, type, bn, en) => { u.notes = u.notes || []; u.notes.unshift({ t: Date.now(), type, bn, en, read: false }); };
+/* পয়েন্ট থেকে টাকা: ৩০০০ পয়েন্ট = ১০০ টাকা */
+const CONVERT_POINTS = 3000, CONVERT_TAKA = 100;
+/* মোট অর্জিত পয়েন্ট (বদলানো পয়েন্ট বাদ যায় না); লেভেল ও অর্জনের জন্য */
+const earned = u => sum((u.points || []).filter(p => Number(p.amt) > 0));
+function convertCard(u) {
+  const pts = sum(u.points);
+  return `<div class="card" style="margin-top:10px"><b>💱 ${L("পয়েন্ট থেকে টাকা", "Points to money")}</b><p class="small muted">${num(CONVERT_POINTS)} ${L("পয়েন্ট", "points")} = ${money(CONVERT_TAKA)}${LIVE ? " · " + L("অ্যাডমিন যাচাই করলে ওয়ালেটে যোগ হবে", "Added to your wallet after admin review") : " · " + L("ডেমো", "Demo")}</p><div class="bar"><i style="width:${Math.max(0, Math.min(100, pts / CONVERT_POINTS * 100))}%"></i></div><button class="btn sm" style="margin-top:8px" data-act="convert" ${pts >= CONVERT_POINTS ? "" : "disabled"}>${pts >= CONVERT_POINTS ? L("টাকায় বদলান", "Convert") : L(`আরও ${num(CONVERT_POINTS - pts)} পয়েন্ট দরকার`, `${CONVERT_POINTS - pts} more points needed`)}</button></div>`;
+}
+const addPoints = (u, amt, bn, en) => { u.points = u.points || []; u.points.unshift({ amt, bn, en, t: Date.now() }); };
+
+/* ---------- দৈনিক চেক-ইন ---------- */
+const BONUS = [10, 15, 20, 25, 30, 40, 100];
+function streak(u) {
+  const last = (u.checkins || [])[0];
+  if (!last) return 0;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  return (dayKey(last.t) === dayKey() || dayKey(last.t) === dayKey(y.getTime())) ? last.streak : 0;
+}
+const claimed = u => Boolean((u.checkins || [])[0] && dayKey(u.checkins[0].t) === dayKey());
+function countdown() {
+  const d = new Date(); d.setHours(24, 0, 0, 0);
+  const s = Math.max(0, Math.floor((d - Date.now()) / 1000));
+  return [s / 3600, s % 3600 / 60, s % 60].map(x => String(Math.floor(x)).padStart(2, "0")).join(":");
+}
+function checkinCard(u) {
+  const n = streak(u), done = claimed(u);
+  const inWeek = n === 0 ? 0 : (n - 1) % 7 + 1;
+  const shown = !done && inWeek === 7 ? 0 : inWeek;
+  return `<div class="card"><div class="between"><b>📅 ${L("দৈনিক চেক-ইন", "Daily check-in")}</b><span class="small muted">${L("স্ট্রিক", "Streak")}: ${num(n)} ${L("দিন", "days")}</span></div>
+  <div class="week" style="margin:10px 0">${BONUS.map((p, i) => `<div class="day ${i < shown ? "done" : i === shown && !done ? "next" : ""}">${L("দিন", "D")} ${num(i + 1)}<b>${num(p)}</b></div>`).join("")}</div>
+  <button class="btn block" data-act="checkin" ${done ? "disabled" : ""}>${done ? `${L("পরের বোনাস", "Next bonus in")} <span data-countdown>${countdown()}</span>` : L(`বোনাস নিন: ${num(BONUS[shown])} পয়েন্ট`, `Claim ${BONUS[shown]} points`)}</button></div>`;
+}
+
+/* ---------- নতুন ফিচার: লেভেল, মিশন, পছন্দের ও সাম্প্রতিক গেম ---------- */
+function levelCard(u) {
+  const pts = earned(u), lv = Math.floor(pts / 500) + 1, got = pts % 500;
+  return `<div class="card" style="margin-top:10px"><div class="between"><b>🎖️ ${L("লেভেল", "Level")} ${num(lv)}</b><span class="small muted">${num(got)}/${num(500)}</span></div><div class="bar"><i style="width:${got / 5}%"></i></div></div>`;
+}
+const MISSION_PTS = 30;
+const playedToday = u => plays(u).filter(p => dayKey(p.t) === dayKey()).length;
+const missionDone = u => Boolean((u.bonus || {})["mission" + dayKey()]);
+function missionCard(u) {
+  const n = Math.min(3, playedToday(u)), done = missionDone(u), ready = n >= 3 && claimed(u) && !done;
+  return `<div class="card" style="margin-top:10px"><b>🎯 ${L("আজকের মিশন", "Today's mission")}</b>
+  <p class="small muted">${claimed(u) ? "✅" : "⬜"} ${L("দৈনিক চেক-ইন করুন", "Check in today")}<br>${n >= 3 ? "✅" : "⬜"} ${L("৩টি গেম খেলুন", "Play 3 games")} (${num(n)}/${num(3)})</p>
+  <button class="btn sm" style="margin-top:8px" data-act="mission" ${ready ? "" : "disabled"}>${done ? L("নেওয়া হয়েছে", "Claimed") : L(`${num(MISSION_PTS)} পয়েন্ট নিন`, `Claim ${MISSION_PTS} points`)}</button></div>`;
+}
+const favs = u => Array.isArray(u.favs) ? u.favs : Object.values(u.favs || {});
+const favButton = (u, id) => `<button type="button" class="chip" data-act="fav" data-v="${id}" aria-pressed="${favs(u).includes(id)}">${favs(u).includes(id) ? "❤️ " + L("পছন্দে আছে", "In favorites") : "🤍 " + L("পছন্দে রাখুন", "Add to favorites")}</button>`;
+function gameRow(title, ids) {
+  const cards = ids.map(id => GAMES.find(g => g.id === id)).filter(Boolean).map(gameCard).join("");
+  return cards ? `<h2>${title}</h2><div class="scroller">${cards}</div>` : "";
+}
+
+/* ---------- সাধারণ অংশ ---------- */
+const avatar = (u, cls = "") => `<div class="avatar ${cls}">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc((u.name || "P").trim()[0].toUpperCase())}</div>`;
+const head = (title, back = "home") => `<div class="row"><a class="iconbtn" href="#${back}" aria-label="${L("ফিরে যান", "Back")}">${icon("back")}</a><h1 style="font-size:20px">${title}</h1></div>`;
+const stat = (v, l) => `<div class="card stat"><b>${v}</b><small>${l}</small></div>`;
+const empty = t => `<div class="empty">${t}</div>`;
+const list = (items, none) => `<div class="card list">${items.join("") || empty(none)}</div>`;
+const row = (ic, title, sub, right = "") => `<div><span style="font-size:22px">${ic}</span><span class="grow">${title}<br><small class="muted">${sub}</small></span>${right}</div>`;
+const chips = (name, opts, cur) => `<div class="chips">${opts.map(([v, l]) => `<button type="button" class="chip" data-act="tab" data-k="${name}" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join("")}</div>`;
+const field = (name, label, type = "text", extra = "") => `<label>${label}<input name="${name}" type="${type}" ${extra}></label>`;
+const form = (id, inner, btn) => `<form data-form="${id}" class="stack" novalidate>${inner}<div class="error" role="alert"></div><button class="btn block">${btn}</button></form>`;
+const tabs = { cat: "all", q: "", board: "players", period: "daily", playableOnly: false };
+const STATUS = { pending: ["অপেক্ষমাণ", "Pending"], processing: ["প্রসেসিং", "Processing"], approved: ["অনুমোদিত", "Approved"], paid: ["পরিশোধিত", "Paid"], rejected: ["বাতিল", "Rejected"], open: ["খোলা", "Open"], resolved: ["সমাধান হয়েছে", "Resolved"] };
+const tag = s => `<span class="tag ${esc(s)}">${esc(L(...(STATUS[s] || [s, s])))}</span>`;
+const modePill = () => LIVE
+  ? `<span class="status-pill live">🔥 Firebase: ${esc(CLOUD.info().projectId)}</span>`
+  : `<span class="status-pill demo">⚡ ${L("ডেমো মোড", "Demo Mode")}</span>`;
+
+/* ---------- স্ক্রিন ---------- */
+/* লাইভ মোডে Firebase এর announcements, না থাকলে কনফিগের NOTICES */
+function notices(u) {
+  const list = u.announcements && u.announcements.length ? u.announcements : (CFG.NOTICES || []);
+  const time = n => Number(n.t) || Date.parse(n.date) || 0;
+  return list.filter(n => n && n.title).map(n => ({ ...n, t: time(n) })).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.t - a.t);
+}
+const noticeItem = n => `<div class="notice"><b>${n.pin ? "📌 " : "🔸 "}${esc(n.title)}</b><p>${esc(n.body || "")}</p>${n.t ? `<small class="muted">${date(n.t)}</small>` : ""}</div>`;
+const PUBLIC = {
+  welcome: () => `<div class="center"><div class="logo">N</div><h1 class="brand">NEXORA <span>PLAY</span></h1>
+    <div style="margin:6px 0">${modePill()}</div>
+    <p class="muted">${L("খেলুন, দক্ষতা বাড়ান, গেম পয়েন্ট অর্জন করুন", "Play, build skills, earn Game Points")}</p></div>
+    <div class="stack" style="margin-top:28px"><a class="btn block" href="#register">${L("অ্যাকাউন্ট খুলুন", "Create account")}</a>
+    <a class="btn ghost block" href="#login">${L("লগইন", "Log in")}</a>
+    ${LIVE ? "" : `<button class="btn ghost block" data-act="demo">⚡ ${L("ডেমো অ্যাকাউন্টে ঢুকুন", "Try the demo account")}</button>`}
+    <button class="btn ghost sm" data-act="lang">${L("English", "বাংলা")}</button></div>
+    <p class="small muted center" style="margin-top:18px">${LIVE ? L("আয়ের কোনো নিশ্চয়তা নেই। খেলতে টাকা লাগে না।", "No income is guaranteed. Games are free.") : L("ডেমো সংস্করণ: কোনো আসল টাকা, পেমেন্ট বা আয়ের নিশ্চয়তা নেই।", "Demo: no real money, payments or guaranteed income.")}</p>`,
+
+  login: () => head(L("লগইন", "Log in"), "welcome") + `<h2>${L("আবার স্বাগতম", "Welcome back")}</h2>` + form("login",
+    field("email", L("ইমেইল", "Email"), "email", 'autocomplete="username"') + field("password", L("পাসওয়ার্ড", "Password"), "password", 'autocomplete="current-password"') +
+    `<label class="row"><input type="checkbox" name="remember" checked style="width:auto"> ${L("৩০ দিন লগইন রাখুন", "Keep me signed in for 30 days")}</label>`, L("লগইন", "Log in")) +
+    `<p class="between" style="margin-top:14px"><a href="#forgot">${L("পাসওয়ার্ড ভুলে গেছেন?", "Forgot password?")}</a><a href="#register">${L("রেজিস্টার", "Register")}</a></p>`,
+
+  register: (code = "") => head(L("রেজিস্ট্রেশন", "Register"), "welcome") + `${LIVE ? "" : `<p class="small muted" style="margin:12px 0">${L("ডেমো: আসল পাসওয়ার্ড দেবেন না। তথ্য শুধু এই ব্রাউজারে থাকে।", "Demo: don't use a real password. Data stays in this browser.")}</p>`}` + form("register",
+    field("name", L("পুরো নাম", "Full name"), "text", 'autocomplete="name"') + field("email", L("ইমেইল", "Email"), "email", 'autocomplete="email"') +
+    field("password", L("পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা)", "Password (8+ chars, letters and numbers)"), "password", 'autocomplete="new-password"') +
+    field("confirm", L("পাসওয়ার্ড আবার দিন", "Confirm password"), "password", 'autocomplete="new-password"') +
+    field("ref", L("রেফারেল কোড (ঐচ্ছিক)", "Referral code (optional)"), "text", `value="${esc(code)}" placeholder="NXDEMO"`), L("অ্যাকাউন্ট খুলুন", "Create account")) +
+    `<p class="center" style="margin-top:14px"><a href="#login">${L("আগে থেকে অ্যাকাউন্ট আছে? লগইন", "Have an account? Log in")}</a></p>`,
+
+  forgot: () => head(L("পাসওয়ার্ড ভুলে গেছেন", "Forgot password"), "login") + `<h2>${L("রিসেট কোড নিন", "Get a reset code")}</h2>` + form("forgot", field("email", L("ইমেইল", "Email"), "email"), L("কোড পাঠান", "Send code")),
+
+  reset: () => !pendingReset ? PUBLIC.forgot() : head(L("নতুন পাসওয়ার্ড", "Reset password"), "forgot") +
+    `<div class="card" style="margin:14px 0">${L("ডেমোতে ইমেইল যায় না। আপনার কোড:", "No email is sent in demo mode. Your code:")}<div class="code">${pendingReset.otp}</div></div>` +
+    form("reset", field("otp", L("৬ সংখ্যার কোড", "6-digit code"), "text", 'inputmode="numeric" maxlength="6"') + field("password", L("নতুন পাসওয়ার্ড", "New password"), "password") + field("confirm", L("আবার দিন", "Confirm"), "password"), L("পাসওয়ার্ড বদলান", "Reset password"))
+};
+let pendingReset = null, verifyCode = null;
+const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+
+const VIEWS = {
+  home(u) {
+    const w = wallet(u), unread = (u.notes || []).filter(n => !n.read).length;
+    const acts = [...(u.points || []).map(p => ({ t: p.t, ic: "✨", title: L(p.bn, p.en), r: `<b class="plus">${p.amt > 0 ? "+" : ""}${num(p.amt)}</b>` })),
+      ...(MONEY ? (u.credits || []) : []).map(c => ({ t: c.t, ic: "💳", title: L(c.bn, c.en), r: `<b class="plus">+${money(c.amt)}</b>` })),
+      ...(MONEY ? (u.withdrawals || []) : []).map(x => ({ t: x.t, ic: "🏦", title: L("উত্তোলন অনুরোধ", "Withdrawal request") + " · " + esc(x.method), r: `<b class="minus">−${money(x.amt)}</b>` }))].sort((a, b) => b.t - a.t);
+    return `<div class="row"><a href="#profile" aria-label="Profile">${avatar(u)}</a><div class="grow"><b>${esc(u.name)}</b><br><small class="muted">ID: ${u.id}</small></div>
+      <div class="row" style="gap:6px">${modePill()}<a class="iconbtn" href="#notifications" aria-label="${L("নোটিফিকেশন", "Notifications")}">${icon("bell")}${unread ? `<span class="dot">${num(unread)}</span>` : ""}</a></div></div>
+    <div class="card board-notice"><div class="between"><b>📋 ${L("নোটিশ বোর্ড", "Notice board")}</b><a class="small" href="#notices">${L("সব দেখুন", "See all")}</a></div>${notices(u).slice(0, 2).map(noticeItem).join("") || empty(L("কোনো নোটিশ নেই", "No notices"))}</div>
+    <div data-money class="card hero" style="margin-top:12px"><small>${L("বর্তমান ওয়ালেট ব্যালেন্স", "Current wallet balance")}</small><div class="big">${money(w.current)}</div>
+      <div class="between"><span class="small">${L("উত্তোলনযোগ্য", "Available")}: <b>${money(w.available)}</b><br>${L("মোট আয়", "Total earnings")}: <b>${money(w.total)}</b></span><a class="btn sm" href="#withdraw">${L("উত্তোলন", "Withdraw")}</a></div></div>
+    <div class="card between" style="margin-top:10px"><span>✨ ${L("মোট গেম পয়েন্ট", "Total Game Points")}</span><b>${num(w.points)}</b></div>
+    ${levelCard(u)}${missionCard(u)}
+    <div class="grid3" style="margin:10px 0">${(MONEY ? stat(money(w.today), L("আজকের আয়", "Today")) : stat(num(w.points), L("গেম পয়েন্ট", "Points")))}${stat(num((u.referrals || []).length), L("মোট রেফার", "Referrals"))}${stat(num(plays(u).filter(p => p.id === "spin").length), L("মোট স্পিন", "Spins"))}</div>
+    ${checkinCard(u)}
+    ${gameRow(L("আপনার পছন্দের গেম", "Your favorites"), favs(u))}
+    ${gameRow(L("সম্প্রতি খেলেছেন", "Recently played"), [...new Set(plays(u).map(p => p.id))].slice(0, 6))}
+    <div class="between"><h2>${L("ফিচার্ড গেম", "Featured games")}</h2><a href="#games">${L("সব গেম দেখুন", "See all games")}</a></div>
+    <div class="scroller">${["car", "pool", "football", "quiz", "runner"].map(id => gameCard(GAMES.find(g => g.id === id))).join("")}</div>
+    <h2>${L("আপনার জন্য", "Recommended")}</h2><div class="scroller">${["chess", "2048", "memory", "basket", "math"].map(id => gameCard(GAMES.find(g => g.id === id))).join("")}</div>
+    <h2>${L("সাম্প্রতিক পুরস্কার", "Recent rewards")}</h2>${list((u.points || []).filter(p => p.amt > 0).slice(0, 3).map(p => row("🏆", L(p.bn, p.en), date(p.t), `<b class="plus">+${num(p.amt)}</b>`)), L("এখনও কোনো পয়েন্ট নেই। দৈনিক বোনাস নিন।", "No points yet. Claim your daily bonus."))}
+    <h2>${L("সাম্প্রতিক কার্যক্রম", "Recent activity")}</h2>${list(acts.slice(0, 5).map(a => row(a.ic, a.title, date(a.t), a.r)), L("কিছু নেই", "Nothing yet"))}
+    <div class="grid2" style="margin-top:14px"><a class="btn ghost" href="#leaderboard">🏆 ${L("লিডারবোর্ড", "Leaderboard")}</a><a class="btn ghost" href="#support">🎧 ${L("সাপোর্ট", "Support")}</a></div>`;
+  },
+
+  notices: u => head(L("নোটিশ বোর্ড", "Notice board")) + `<div class="card board-notice">${notices(u).map(noticeItem).join("") || empty(L("কোনো নোটিশ নেই", "No notices"))}</div>`,
+
+  games() {
+    return `<h1>${L("গেমস", "Games")}</h1><input type="search" id="search" style="margin:12px 0" value="${esc(tabs.q)}" placeholder="${L("গেম খুঁজুন", "Search games")}" aria-label="${L("গেম খুঁজুন", "Search games")}">
+    ${chips("cat", [["all", L("সব", "All")], ...Object.entries(CATS).map(([k, v]) => [k, L(...v)])], tabs.cat)}
+    <div class="between" style="margin-bottom:8px"><span class="small muted">${L("আজকের গেম পয়েন্ট সীমা", "Daily game point cap")}: <b>${num(earnedToday(me()))}/${num(GAME_CAP)}</b></span><button type="button" class="chip" data-act="togglePlayable" aria-pressed="${tabs.playableOnly}">${L("শুধু খেলার যোগ্য", "Playable only")}</button></div>
+    <div id="gamelist">${gameList()}</div>`;
+  },
+
+  game(u, id) {
+    const g = GAMES.find(x => x.id === id);
+    if (!g) return head(L("গেম পাওয়া যায়নি", "Game not found"), "games");
+    const top = head(L(g.bn, g.en), "games") + `<div class="card rules" style="margin:12px 0 10px"><b>${g.e} ${L("খেলার নিয়ম", "How to play")}</b><p class="muted">${L(g.howBn, g.howEn)}</p></div>`;
+    if (NexoraGames.has(id)) return top + `<div style="margin-bottom:10px">${favButton(u, id)}</div><div id="gameroot"></div>`;
+    return top + `<div class="art tall" style="--h:${g.h};margin-bottom:12px">${g.e}</div><button class="btn block" disabled>${L("এই গেমটি পরের আপডেটে আসছে", "Coming in the next update")}</button>
+    <a class="btn ghost block" href="#games" style="margin-top:10px">${L("খেলার যোগ্য গেম দেখুন", "Browse playable games")}</a>`;
+  },
+
+  friends(u) {
+    const link = refLink(u), msg = encodeURIComponent(L("NEXORA PLAY এ যোগ দিন! আমার কোড: ", "Join NEXORA PLAY! My code: ") + u.code);
+    const refs = u.referrals || [], done = refs.filter(r => r.status === "success");
+    const board = [["Tanvir", 14], ["Mim", 9], ["Sakib", 6], [u.name + L(" (আপনি)", " (you)"), done.length]].sort((a, b) => b[1] - a[1]);
+    return `<h1>${L("বন্ধুদের আমন্ত্রণ", "Invite friends")}</h1>
+    <div class="card hero" style="margin-top:12px"><small>${L("আপনার রেফারেল কোড", "Your referral code")}</small><div class="code">${u.code}</div>
+      <p class="small" style="margin:8px 0;overflow-wrap:anywhere">${esc(link)}</p>
+      <div class="grid2"><button class="btn sm" data-act="copy" data-v="${u.code}">${L("কোড কপি", "Copy code")}</button><button class="btn sm" data-act="copy" data-v="${esc(link)}">${L("লিংক কপি", "Copy link")}</button></div></div>
+    <div class="grid3" style="margin-top:10px"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${msg}%20${encodeURIComponent(link)}">WhatsApp</a>
+      <a class="btn ghost sm" target="_blank" rel="noopener" data-act="messenger" data-v="${esc(link)}" href="https://www.messenger.com/">Messenger</a>
+      <a class="btn ghost sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${msg}">Telegram</a></div>
+    <div class="grid3" style="margin-top:12px">${stat(num(refs.length), L("আমন্ত্রিত", "Invited"))}${stat(num(done.length), L("সফল", "Successful"))}${stat(num(refs.length - done.length), L("অপেক্ষমাণ", "Pending"))}
+      ${(MONEY ? stat(num(done.filter(r => r.earned > 0).length), L("প্রথম আয়কারী", "First earners")) : "")}${(MONEY ? stat(money(sum((u.credits || []).filter(c => c.ref))), L("মোট কমিশন", "Commission")) : "")}${stat(num(refs.length ? Math.round(done.length / refs.length * 100) : 0) + "%", L("সফলতার হার", "Success rate"))}</div>
+    <div data-money class="card small" style="margin-top:10px">${L("ডেমো কমিশন: রেফার করা বন্ধুর প্রথম যাচাইকৃত উত্তোলনে ১০%, পরেরগুলোতে ৫%। নিজেকে রেফার করা যায় না।", "Demo commission: 10% of a friend's first verified withdrawal, 5% afterwards. Self-referral is not allowed.")}</div>
+    <h2>${L("রেফারেল ইতিহাস", "Referral history")}</h2>${list(refs.map(r => row("👤", esc(r.name), date(r.t), `<span class="tag ${r.status === "success" ? "paid" : "pending"}">${r.status === "success" ? (MONEY ? money(r.earned) : L("সফল", "Successful")) : L("অপেক্ষমাণ", "Pending")}</span>`)), L("এখনও কেউ যোগ দেয়নি", "No referrals yet"))}
+    ${LIVE ? "" : `<h2>${L("রেফারেল লিডারবোর্ড (নমুনা)", "Referral leaderboard (sample)")}</h2>${list(board.map((b, i) => row(["🥇", "🥈", "🥉"][i] || "🎖️", esc(b[0]), L("সফল রেফার", "Successful referrals"), `<b>${num(b[1])}</b>`)))}`}`;
+  },
+
+  wallet(u) {
+    const w = wallet(u), min = CFG.MIN_WITHDRAWAL, pct = Math.min(100, Math.round(w.available / min * 100));
+    const tx = [...(u.credits || []).map(c => ({ t: c.t, ic: "⬇️", title: L(c.bn, c.en), id: c.id, r: `<b class="plus">+${money(c.amt)}</b>` })),
+      ...(u.withdrawals || []).map(x => ({ t: x.t, ic: "⬆️", title: L("উত্তোলন", "Withdrawal") + " · " + esc(x.method), id: x.id, r: x.status === "rejected" ? `<s class="muted">${money(x.amt)}</s>` : `<b class="minus">−${money(x.amt)}</b>` }))].sort((a, b) => b.t - a.t);
+    return `<h1>${L("ওয়ালেট", "Wallet")}</h1>
+    <div class="card hero" style="margin-top:12px"><small>${LIVE ? L("বর্তমান ব্যালেন্স", "Current balance") : L("বর্তমান ব্যালেন্স (ডেমো)", "Current balance (demo)")}</small><div class="big">${money(w.current)}</div><a class="btn sm" href="#withdraw">${L("উত্তোলন করুন", "Withdraw")}</a></div>
+    <div class="grid3" style="margin-top:10px">${stat(money(w.available), L("উত্তোলনযোগ্য", "Available"))}${stat(money(w.pending), L("পেন্ডিং", "Pending"))}${stat(money(w.total), L("মোট আয়", "Earnings"))}</div>
+    <div class="card" style="margin-top:10px"><div class="between"><span>${L("উত্তোলনের অগ্রগতি", "Withdrawal progress")}</span><b>${num(pct)}%</b></div><div class="bar"><i style="width:${pct}%"></i></div><small class="muted">${L("সর্বনিম্ন উত্তোলন", "Minimum withdrawal")}: ${money(min)}</small></div>
+    <div class="card between"><span>✨ ${L("গেম পয়েন্ট", "Game Points")}</span><b class="big" style="font-size:24px">${num(w.points)}</b></div>
+    ${MONEY ? convertCard(u) : ""}
+    <h2>${L("উত্তোলনের অবস্থা", "Withdrawal status")}</h2>${list((u.withdrawals || []).map(x => {
+      const open = ["pending", "processing", "approved"].includes(x.status);
+      return `<div style="flex-wrap:wrap"><span class="grow"><b>${money(x.amt)}</b> · ${esc(x.method)} · ${esc(LIVE ? "•••• " + String(x.account).slice(-4) : x.account)}<br><small class="muted">${x.id} · ${date(x.t)}</small></span>${tag(x.status)}
+      ${open && !LIVE ? `<span class="row" style="width:100%"><button class="btn ghost sm" data-act="advance" data-v="${x.id}">${L("ডেমো: পরের ধাপ", "Demo: next step")}</button><button class="btn ghost sm" data-act="reject" data-v="${x.id}">${L("ডেমো: বাতিল", "Demo: reject")}</button></span>` : ""}</div>`;
+    }), L("কোনো অনুরোধ নেই", "No requests yet"))}
+    <h2>${L("লেনদেন ইতিহাস", "Transaction history")}</h2>${list(tx.map(x => row(x.ic, x.title, `${x.id} · ${date(x.t)}`, x.r)), L("কোনো লেনদেন নেই", "No transactions"))}`;
+  },
+
+  withdraw(u) {
+    const w = wallet(u);
+    return head(L("উত্তোলন", "Withdraw"), "wallet") + `<div class="card banner small">⚠️ ${LIVE ? L("অনুরোধ অ্যাডমিন যাচাই করবেন। অনুমোদনের নিশ্চয়তা নেই।", "An admin reviews each request. Approval is not guaranteed.") : L("এটি সিমুলেশন। কোনো টাকা পাঠানো হবে না। আসল অ্যাকাউন্ট নম্বর দেবেন না।", "Simulation only. No money is sent. Don't enter a real account number.")}</div>
+    <p style="margin:14px 0">${L("উত্তোলনযোগ্য", "Available")}: <b>${money(w.available)}</b> · ${L("সর্বনিম্ন", "Minimum")}: <b>${money(CFG.MIN_WITHDRAWAL)}</b></p>` +
+    form("withdraw", `<label>${L("পেমেন্ট পদ্ধতি", "Payment method")}<select name="method"><option>bKash</option><option>Nagad</option><option>Binance USDT</option><option>PayPal</option></select></label>` +
+      field("account", LIVE ? L("অ্যাকাউন্ট নম্বর বা ওয়ালেট ঠিকানা", "Account number or wallet address") : L("ডেমো অ্যাকাউন্ট নম্বর বা ওয়ালেট ঠিকানা", "Demo account number or wallet address"), "text", 'autocomplete="off" placeholder="01XXXXXXXXX"') +
+      field("amount", L("পরিমাণ (৳)", "Amount (৳)"), "number", `inputmode="numeric" min="${CFG.MIN_WITHDRAWAL}"`), L("নিশ্চিত করুন", "Confirm"));
+  },
+
+  profile(u) {
+    const w = wallet(u);
+    return `<div class="center">${avatar(u, "lg")}<h1 style="margin-top:8px">${esc(u.name)}</h1><p class="muted small">${esc(u.email)}<br>ID: ${u.id} · ${L("যোগদান", "Joined")}: ${date(u.joined)}</p>
+      <div style="margin-top:6px">${modePill()}</div>
+      <label class="btn ghost sm" style="margin-top:10px;color:#fff">📷 ${L("ছবি বদলান", "Change photo")}<input type="file" id="photo" accept="image/*" hidden></label></div>
+    <div class="grid3" style="margin-top:14px">${(MONEY ? stat(money(w.total), L("মোট আয়", "Earnings")) : stat(num(w.points), L("গেম পয়েন্ট", "Points")))}${stat(num(plays(u).length), L("গেম খেলেছেন", "Games played"))}${stat(num((u.referrals || []).length), L("রেফার", "Referrals"))}</div>
+    <h2>${L("অ্যাচিভমেন্ট", "Achievements")}</h2>${badges(u)}
+    <h2>${L("সেটিংস", "Settings")}</h2><div class="card stack">
+      <label>${L("ভাষা", "Language")}<select id="lang"><option value="bn" ${db.lang === "bn" ? "selected" : ""}>বাংলা</option><option value="en" ${db.lang === "en" ? "selected" : ""}>English</option></select></label>
+      <label>${L("থিম", "Theme")}<select id="theme">${[["action", "Action Red"], ["neon", "Neon Purple"], ["ocean", "Ocean Cyan"]].map(([v, l]) => `<option value="${v}" ${db.theme === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="row"><input type="checkbox" id="soundSetting" ${db.sound !== false ? "checked" : ""} style="width:auto"> ${L("গেম সাউন্ড ইফেক্ট চালু রাখুন", "Enable game sound effects")}</label>
+      ${LIVE ? "" : `<button type="button" class="btn ghost sm" data-act="resetDemo">${L("ডেমো ডেটা রিসেট করুন", "Reset demo data")}</button>`}
+    </div>
+    <div class="card list">${[["edit", "✏️", L("প্রোফাইল এডিট", "Edit profile")], ["password", "🔒", L("পাসওয়ার্ড বদলান", "Change password")], ["rewards", "🎁", L("দৈনিক রিওয়ার্ড ও ইতিহাস", "Daily rewards & history")], ["leaderboard", "🏆", L("লিডারবোর্ড", "Leaderboard")], ["notifications", "🔔", L("নোটিফিকেশন", "Notifications")], ["support", "🎧", L("সাহায্য ও সাপোর্ট", "Help & support")]].map(([r, i, t]) => `<a href="#${r}"><span>${i}</span><span class="grow">${t}</span>›</a>`).join("")}</div>
+    <button class="btn ghost block" data-act="logout" style="margin-top:14px">${L("লগআউট", "Log out")}</button>`;
+  },
+
+  edit: u => head(L("প্রোফাইল এডিট", "Edit profile"), "profile") + `<div style="height:14px"></div>` + form("edit", field("name", L("পুরো নাম", "Full name"), "text", `value="${esc(u.name)}"`), L("সেভ করুন", "Save")),
+  password: () => head(L("পাসওয়ার্ড বদলান", "Change password"), "profile") + `<div style="height:14px"></div>` + form("password", field("old", L("বর্তমান পাসওয়ার্ড", "Current password"), "password") + field("password", L("নতুন পাসওয়ার্ড", "New password"), "password") + field("confirm", L("আবার দিন", "Confirm"), "password"), L("বদলান", "Change")),
+
+  rewards(u) {
+    const chks = u.checkins || [];
+    const month = chks.filter(c => new Date(c.t).getMonth() === new Date().getMonth() && new Date(c.t).getFullYear() === new Date().getFullYear()).length;
+    const got = (u.milestones || []).includes("m3");
+    return head(L("দৈনিক রিওয়ার্ড", "Daily rewards"), "profile") + `<div style="height:14px"></div>` + checkinCard(u) +
+    `<div class="card"><div class="between"><b>${L("মাসিক অ্যাচিভমেন্ট", "Monthly achievement")}</b><span>${num(month)}/${num(20)}</span></div><div class="bar"><i style="width:${Math.min(100, month * 5)}%"></i></div><small class="muted">${L("৭ম দিনে সাপ্তাহিক বোনাস ১০০ পয়েন্ট।", "Day 7 gives a 100 point weekly bonus.")}</small></div>
+    <div class="card between"><span>🎯 ${L("মাইলস্টোন: ৩ বার চেক-ইন = ৫০ পয়েন্ট", "Milestone: 3 check-ins = 50 points")}</span><button class="btn sm" data-act="milestone" ${got || chks.length < 3 ? "disabled" : ""}>${got ? L("নেওয়া হয়েছে", "Claimed") : L("নিন", "Claim")}</button></div>
+    <h2>${L("ক্লেইম ইতিহাস", "Claim history")}</h2>${list(chks.map(c => row("✅", `${L("স্ট্রিক", "Streak")} ${num(c.streak)}`, date(c.t), `<b class="plus">+${num(c.amt)}</b>`)), L("এখনও ক্লেইম করেননি", "No claims yet"))}`;
+  },
+
+  leaderboard(u) {
+    const w = wallet(u);
+    const mult = { daily: 1, weekly: 5, monthly: 18 }[tabs.period];
+    const mine = { players: w.points, earners: w.total, referrers: (u.referrals || []).filter(r => r.status === "success").length }[tabs.board];
+    const base = { players: [420, 365, 290, 180], earners: [310, 260, 190, 90], referrers: [4, 3, 2, 1] }[tabs.board];
+    const rows = (LIVE ? [] : ["Tanvir", "Mim", "Sakib", "Jannat"]).map((n, i) => [n, base[i] * mult]).concat([[u.name + L(" (আপনি)", " (you)"), mine]]).sort((a, b) => b[1] - a[1]);
+    return head(L("লিডারবোর্ড", "Leaderboard")) + `<div style="height:14px"></div>` +
+    chips("board", [["players", L("সেরা খেলোয়াড়", "Top players")], ...(MONEY ? [["earners", L("সেরা আয়কারী", "Top earners")]] : []), ["referrers", L("সেরা রেফারার", "Top referrers")]], tabs.board) +
+    chips("period", [["daily", L("দৈনিক", "Daily")], ["weekly", L("সাপ্তাহিক", "Weekly")], ["monthly", L("মাসিক", "Monthly")]], tabs.period) +
+    list(rows.map((r, i) => row(["🥇", "🥈", "🥉"][i] || "🎖️", esc(r[0]), `#${num(i + 1)}`, `<b>${tabs.board === "earners" ? money(r[1]) : num(r[1])}</b>`))) +
+    `<p class="small muted">${LIVE ? L("সবার লিডারবোর্ড সার্ভার ফাংশন চালু হলে দেখা যাবে।", "The shared leaderboard needs server functions.") : L("অন্য খেলোয়াড়রা নমুনা ডেটা। আপনার সারিতে সর্বমোট হিসাব দেখানো হয়।", "Other players are sample data. Your row shows all-time totals.")}</p>
+    <h2>${L("ব্যক্তিগত সেরা স্কোর", "Personal bests")}</h2>${list([...new Set(plays(u).filter(p => NexoraGames.rules[p.id]).map(p => p.id))].map(id => row(gameName(id).e, L(gameName(id).bn, gameName(id).en), L("সেরা স্কোর", "Best score"), `<b>${num(bestOf(u, id))}</b>`)), L("এখনও কোনো গেম খেলেননি", "No games played yet"))}
+    <h2>${L("অ্যাচিভমেন্ট ব্যাজ", "Achievement badges")}</h2>${badges(u)}`;
+  },
+
+  notifications(u) {
+    const notesList = u.notes || [];
+    return head(L("নোটিফিকেশন", "Notifications")) + `<div class="between" style="margin:14px 0 8px"><span class="muted small">${num(notesList.filter(n => !n.read).length)} ${L("টি অপঠিত", "unread")}</span><button class="btn ghost sm" data-act="readall">${L("সব পঠিত করুন", "Mark all as read")}</button></div>` +
+    list(notesList.map((n, i) => `<div><span style="font-size:22px">${n.type}</span><button class="grow" data-act="read" data-v="${i}" style="text-align:left;${n.read ? "opacity:.55" : "font-weight:600"}">${L(n.bn, n.en)}<br><small class="muted">${date(n.t)}</small></button>${n.read ? "" : '<span class="tag processing">●</span>'}</div>`), L("কোনো নোটিফিকেশন নেই", "No notifications"));
+  },
+
+  support(u) {
+    const faq = [["গেম পয়েন্ট কি টাকায় বদলানো যায়?", "Can Game Points become cash?", "না। গেম পয়েন্ট ওয়ালেট আলাদা।", "No. Game Points are kept separate."],
+      ["আসল টাকা পাওয়া যাবে?", "Is real money paid?", LIVE ? "আয়ের কোনো নিশ্চয়তা নেই।" : "না, এটি ডেমো সংস্করণ। আয়ের কোনো নিশ্চয়তা নেই।", LIVE ? "No income is guaranteed." : "No, this is a demo. No income is guaranteed."],
+      ["খেলতে টাকা লাগে?", "Do games cost money?", "না। কোনো পেইড এন্ট্রি বা বাজি নেই।", "No. There is no paid entry or betting."]];
+    return head(L("সাহায্য কেন্দ্র", "Help center")) + `<h2>FAQ</h2><div class="card">${faq.map(f => `<details><summary>${L(f[0], f[1])}</summary><p>${L(f[2], f[3])}</p></details>`).join("")}</div>
+    <h2>${L("টিকেট / অভিযোগ জমা দিন", "Submit a ticket or complaint")}</h2>` + form("ticket",
+      `<label>${L("ধরন", "Type")}<select name="type"><option value="payment">${L("পেমেন্ট সমস্যা", "Payment issue")}</option><option value="account">${L("অ্যাকাউন্ট সমস্যা", "Account issue")}</option><option value="tech">${L("টেকনিক্যাল সমস্যা", "Technical issue")}</option><option value="complaint">${L("অভিযোগ", "Complaint")}</option></select></label>
+      <label>${L("বিস্তারিত", "Details")}<textarea name="message" rows="4"></textarea></label>`, L("জমা দিন", "Submit")) +
+    `<h2>${L("টিকেট ইতিহাস", "Ticket history")}</h2>${list((u.tickets || []).map(t => `<div style="flex-wrap:wrap"><span class="grow"><b>${t.id}</b> · ${date(t.t)}<br><small class="muted">${esc(t.message)}</small></span>${tag(t.status === "resolved" ? "resolved" : "open")}<small style="width:100%">${t.reply ? L("অ্যাডমিন: ", "Admin: ") + esc(t.reply) : L("অ্যাডমিন উত্তরের অপেক্ষায়।", "Waiting for a reply.")}</small></div>`), L("কোনো টিকেট নেই", "No tickets"))}`;
+  }
+};
+
+function gameList() {
+  const q = tabs.q.trim().toLowerCase();
+  return Object.entries(CATS).filter(([k]) => tabs.cat === "all" || tabs.cat === k).map(([k, v]) => {
+    const g = GAMES.filter(x => x.cat === k && (!tabs.playableOnly || NexoraGames.has(x.id)) && (x.bn + " " + x.en).toLowerCase().includes(q));
+    return g.length ? `<h2>${L(...v)} (${num(g.length)})</h2><div class="games">${g.map(gameCard).join("")}</div>` : "";
+  }).join("") || empty(L("কোনো গেম পাওয়া যায়নি", "No games found"));
+}
+function badges(u) {
+  const chks = u.checkins || [], refs = u.referrals || [], wds = u.withdrawals || [];
+  const b = [["✅", "প্রথম চেক-ইন", "First check-in", chks.length], ["🔥", "৭ দিনের স্ট্রিক", "7-day streak", chks.some(c => c.streak >= 7)], ["🤝", "প্রথম রেফার", "First referral", refs.some(r => r.status === "success")],
+    ["📷", "প্রোফাইল ছবি", "Profile photo", u.photo], ["✨", "১০০ পয়েন্ট", "100 points", earned(u) >= 100], ...(MONEY ? [["🏦", "প্রথম উত্তোলন", "First withdrawal", wds.some(w => w.status === "paid")]] : [])];
+  return `<div class="grid3">${b.map(x => `<div class="card badge ${x[3] ? "" : "off"}"><span>${x[0]}</span>${L(x[1], x[2])}</div>`).join("")}</div>`;
+}
+function refLink(u) {
+  const framed = window.top !== window.self || location.protocol === "file:";
+  const base = CFG.APP_URL || (framed ? "https://example.com/nexora" : location.href.split("#")[0]);
+  return base + "#ref-" + u.code;
+}
+
+/* ---------- গেম সংযোগ ---------- */
+const GAME_CAP = 500; /* গেম থেকে দৈনিক সর্বোচ্চ পয়েন্ট */
+const plays = u => u.plays || (u.plays = []);
+const today = (u, id) => plays(u).filter(p => p.id === id && dayKey(p.t) === dayKey());
+const earnedToday = u => plays(u).filter(p => dayKey(p.t) === dayKey()).reduce((s, p) => s + (Number(p.pts) || 0), 0);
+const bestOf = (u, id) => plays(u).reduce((m, p) => p.id === id ? Math.max(m, Number(p.score) || 0) : m, 0);
+const gameName = id => GAMES.find(g => g.id === id) || { id, e: "🎮", bn: id, en: id };
+function record(u, id, score, pts) {
+  plays(u).unshift({ id, score, pts, t: Date.now() });
+  const g = gameName(id);
+  if (pts) addPoints(u, pts, g.bn, g.en);
+  save();
+}
+const gameApi = {
+  L, num, date, cap: GAME_CAP, get live() { return LIVE; },
+  sound: () => db.sound !== false,
+  toggleSound() { db.sound = db.sound === false; save(); return db.sound; },
+  best: id => bestOf(me(), id),
+  history: id => plays(me()).filter(p => p.id === id),
+  usedToday: id => today(me(), id).length,
+  lastPlay: id => (plays(me()).find(p => p.id === id) || { t: 0 }).t,
+  bonus: id => (me().bonus || {})[id + dayKey()] || 0,
+  addBonus(id) { const u = me(); u.bonus = u.bonus || {}; u.bonus[id + dayKey()] = gameApi.bonus(id) + 1; save(); },
+  luckResult(id, pts) { record(me(), id, pts, pts); },
+  card(make) { const u = me(); if (!u.card || u.card.day !== dayKey()) { u.card = { day: dayKey(), prize: make() }; save(); } return u.card.prize; },
+  cardDone() { const u = me(); if (u.card) { record(u, "scratch", u.card.prize, u.card.prize); delete u.card; save(); } },
+  finish(id, score, rule, mult) {
+    const u = me(), prev = bestOf(u, id), isBest = score > prev;
+    let pts = 0;
+    if (score >= rule.min && !(rule.once && today(u, id).some(x => x.pts))) {
+      pts = Math.round(rule.max * Math.min(1, score / rule.target) * mult) + (isBest && prev > 0 ? 10 : 0);
+      pts = Math.max(0, Math.min(pts, GAME_CAP - earnedToday(u)));
+    }
+    record(u, id, score, pts);
+    return { pts, isBest, best: Math.max(prev, score) };
+  }
+};
+let unmount = null;
+
+/* ---------- রাউটার ---------- */
+const NAV = [["home", "হোম", "Home"], ["games", "গেমস", "Games"], ["friends", "বন্ধু", "Friends"], ["wallet", "ওয়ালেট", "Wallet"], ["profile", "প্রোফাইল", "Profile"]];
+const PARENT = { game: "games", withdraw: "wallet", edit: "profile", password: "profile", rewards: "profile" };
+let lastRoute = "", skelTimer = 0;
+/* SHOW_MONEY: false হলে টাকার সব অংশ সরানো হয় */
+function hideMoney(app) {
+  if (MONEY) return;
+  app.querySelectorAll("[data-money]").forEach(n => n.remove());
+}
+function render() {
+  clearTimeout(skelTimer);
+  if (unmount) { unmount(); unmount = null; }
+  document.documentElement.dataset.theme = db.theme;
+  document.documentElement.lang = db.lang;
+  let [name, ...rest] = location.hash.slice(1).split("-");
+  const param = rest.join("-");
+  if (db.session && db.session.expires < Date.now()) { db.session = null; save(); toast(L("সেশন শেষ, আবার লগইন করুন", "Session expired, please log in again")); }
+  const u = me(), app = $("#app"), route = location.hash;
+  const changed = route !== lastRoute; lastRoute = route;
+  if (!u) {
+    const view = name === "ref" ? () => PUBLIC.register(param) : PUBLIC[name] || PUBLIC.welcome;
+    app.innerHTML = `<main class="screen plain">${view()}</main>`;
+  } else if (!u.verified && LIVE) {
+    app.innerHTML = `<main class="screen plain"><div class="center"><div class="pop">✉️</div><h1>${L("ইমেইল যাচাই", "Verify your email")}</h1><p class="muted">${esc(u.email)}<br>${L("ইমেইলে পাঠানো লিংকে ক্লিক করুন। স্প্যাম ফোল্ডারও দেখুন।", "Click the link we emailed you. Check spam too.")}</p></div>
+      <div class="stack" style="margin-top:14px"><button class="btn block" data-act="checkVerified">${L("আমি যাচাই করেছি", "I have verified")}</button><button class="btn ghost" data-act="resend">${L("আবার পাঠান", "Resend email")}</button><button class="btn ghost" data-act="logout">${L("লগআউট", "Log out")}</button></div></main>`;
+  } else if (!u.verified) {
+    verifyCode = verifyCode || newCode();
+    app.innerHTML = `<main class="screen plain"><div class="center"><div class="pop">✉️</div><h1>${L("ইমেইল যাচাই", "Verify your email")}</h1><p class="muted">${esc(u.email)}</p></div>
+      <div class="card" style="margin:14px 0">${L("ডেমোতে ইমেইল যায় না। আপনার কোড:", "No email is sent in demo mode. Your code:")}<div class="code">${verifyCode}</div></div>
+      ${form("verify", field("otp", L("৬ সংখ্যার কোড", "6-digit code"), "text", 'inputmode="numeric" maxlength="6"'), L("যাচাই করুন", "Verify"))}
+      <div class="grid2" style="margin-top:10px"><button class="btn ghost" data-act="resend">${L("নতুন কোড", "New code")}</button><button class="btn ghost" data-act="logout">${L("লগআউট", "Log out")}</button></div></main>`;
+  } else {
+    if (!VIEWS[name] || (!MONEY && (name === "wallet" || name === "withdraw"))) name = "home";
+    if (!MONEY && tabs.board === "earners") tabs.board = "players";
+    const active = PARENT[name] || name;
+    app.innerHTML = `<main class="screen">${VIEWS[name](u, param)}</main><nav aria-label="Main"><div>${NAV.filter(n => MONEY || n[0] !== "wallet").map(([r, bn, en]) => `<a href="#${r}" ${active === r ? 'aria-current="page"' : ""}>${icon(r)}${L(bn, en)}</a>`).join("")}</div></nav>`;
+  }
+  hideMoney(app);
+  const root = $("#gameroot");
+  if (root) {
+    unmount = NexoraGames.mount(root, param, gameApi);
+    /* রিওয়ার্ড গেমে "গেম ওভার" নেই, তাই খোলার সময় বিজ্ঞাপন */
+    if (changed && (GAMES.find(g => g.id === param) || {}).cat === "reward") NexoraAds.between(() => {});
+  }
+  if (changed) window.scrollTo(0, 0);
+}
+function go(r) { if (location.hash === "#" + r) render(); else location.hash = r; }
+function login(u, remember) {
+  db.session = { email: u.email, expires: Date.now() + (remember ? 30 * DAY : DAY / 2) };
+  save(); verifyCode = null;
+}
+
+/* ---------- অ্যাকশন ---------- */
+const ACT = {
+  close: closeModal,
+  lang() { db.lang = db.lang === "bn" ? "en" : "bn"; save(); render(); },
+  demo() {
+    const email = "demo@nexora.test";
+    if (!db.users[email]) { const u = newUser("Demo Player", email, "demo12345", ""); u.verified = true; db.users[email] = u; }
+    login(db.users[email], true); go("home");
+  },
+  togglePlayable(el) {
+    tabs.playableOnly = !tabs.playableOnly;
+    el.setAttribute("aria-pressed", tabs.playableOnly);
+    const gl = $("#gamelist"); if (gl) gl.innerHTML = gameList();
+  },
+  resetDemo() {
+    if (LIVE) return;
+    localStorage.removeItem(KEY);
+    db = { users: {}, session: null, lang: db.lang, theme: "action", themeV: 2, sound: true };
+    toast(L("ডেমো ডেটা রিসেট হয়েছে", "Demo data reset"));
+    go("welcome");
+  },
+  checkin() {
+    const u = me(); if (claimed(u)) return;
+    const s = streak(u) + 1, amt = BONUS[(s - 1) % 7];
+    u.checkins.unshift({ t: Date.now(), streak: s, amt });
+    addPoints(u, amt, "দৈনিক চেক-ইন বোনাস", "Daily check-in bonus");
+    note(u, "🎁", `${num(amt)} গেম পয়েন্ট পেয়েছেন`, `You received ${amt} Game Points`);
+    save(); render();
+    modal(`<div class="center"><div class="pop">🎉</div><h2>+${num(amt)} ${L("গেম পয়েন্ট", "Game Points")}</h2><button class="btn block" data-act="close">${L("ঠিক আছে", "OK")}</button></div>`);
+  },
+  async convert(el) {
+    const u = me(); if (!MONEY || sum(u.points) < CONVERT_POINTS) return;
+    el.disabled = true; /* দুইবার চাপলে যেন দুইবার না হয় */
+    const id = uid("PC");
+    if (LIVE) {
+      try { await CLOUD.ticket(u, { id, t: Date.now(), type: "points", message: `পয়েন্ট বদলের অনুরোধ: ${CONVERT_POINTS} পয়েন্ট = ৳${CONVERT_TAKA}` }); }
+      catch (e) { el.disabled = false; return toast(cloudError(e)); }
+    } else u.credits.unshift({ id, t: Date.now(), amt: CONVERT_TAKA, bn: "পয়েন্ট থেকে টাকা (ডেমো)", en: "Points converted (demo)" });
+    addPoints(u, -CONVERT_POINTS, "পয়েন্ট বদল", "Points converted"); save(); render();
+    toast(LIVE ? L("অনুরোধ জমা হয়েছে", "Request submitted") : "+" + money(CONVERT_TAKA));
+  },
+  milestone() {
+    const u = me(); u.milestones = u.milestones || [];
+    if (u.milestones.includes("m3") || (u.checkins || []).length < 3) return;
+    u.milestones.push("m3"); addPoints(u, 50, "মাইলস্টোন পুরস্কার", "Milestone reward"); save(); render(); toast("+50");
+  },
+  mission() {
+    const u = me(); if (missionDone(u) || !claimed(u) || playedToday(u) < 3) return;
+    u.bonus = u.bonus || {}; u.bonus["mission" + dayKey()] = 1;
+    addPoints(u, MISSION_PTS, "দৈনিক মিশন", "Daily mission"); save(); render(); toast("+" + num(MISSION_PTS));
+  },
+  fav(el) {
+    /* পেজ নতুন করে আঁকা হয় না, যাতে চলমান গেম থেমে না যায় */
+    const u = me(), id = el.dataset.v, list = favs(u);
+    u.favs = list.includes(id) ? list.filter(x => x !== id) : [id, ...list]; save();
+    el.outerHTML = favButton(u, id);
+  },
+  copy: el => copy(el.dataset.v),
+  messenger(el) { copy(el.dataset.v); },
+  tab(el) {
+    tabs[el.dataset.k] = el.dataset.v; render();
+  },
+  read(el) { if (me().notes[el.dataset.v]) { me().notes[el.dataset.v].read = true; save(); render(); } },
+  readall() { (me().notes || []).forEach(n => n.read = true); save(); render(); toast(L("সব পঠিত", "All read")); },
+  advance(el) {
+    const u = me(), x = (u.withdrawals || []).find(w => w.id === el.dataset.v), steps = ["pending", "processing", "approved", "paid"];
+    if (!x) return;
+    const nextIdx = steps.indexOf(x.status) + 1;
+    if (nextIdx >= steps.length) return;
+    x.status = steps[nextIdx];
+    note(u, "🏦", `উত্তোলন ${x.id}: ${STATUS[x.status][0]}`, `Withdrawal ${x.id}: ${STATUS[x.status][1]}`); save(); render();
+  },
+  reject(el) {
+    const u = me(), x = (u.withdrawals || []).find(w => w.id === el.dataset.v);
+    if (!x) return;
+    x.status = "rejected";
+    note(u, "🏦", `উত্তোলন ${x.id} বাতিল; ব্যালেন্স ফেরত`, `Withdrawal ${x.id} rejected; balance restored`); save(); render();
+  },
+  resend() {
+    if (LIVE) return CLOUD.resend().then(() => toast(L("ইমেইল পাঠানো হয়েছে", "Email sent")), e => toast(cloudError(e)));
+    verifyCode = newCode(); render(); toast(L("নতুন কোড তৈরি হয়েছে", "New code generated"));
+  },
+  checkVerified() { CLOUD.checkVerified().then(ok => { if (ok) go("home"); else toast(L("এখনও যাচাই হয়নি", "Not verified yet")); }, e => toast(cloudError(e))); },
+  logout() {
+    modal(`<h3>${L("লগআউট করবেন?", "Log out?")}</h3><div class="grid2" style="margin-top:14px"><button class="btn ghost" data-act="close">${L("না", "Cancel")}</button><button class="btn" data-act="doLogout">${L("হ্যাঁ", "Log out")}</button></div>`);
+  },
+  doLogout() { if (LIVE) { closeModal(); tabs.q = ""; CLOUD.logout().then(() => go("welcome")); return; } db.session = null; verifyCode = null; tabs.q = ""; save(); closeModal(); go("welcome"); }
+};
+
+/* ---------- ফর্ম ---------- */
+const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const passErr = (p, c) => !/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(p) ? L("পাসওয়ার্ডে ৮+ অক্ষর, অক্ষর ও সংখ্যা লাগবে", "Use 8+ characters with letters and numbers") : p !== c ? L("পাসওয়ার্ড মিলছে না", "Passwords don't match") : "";
+let fails = 0, lockUntil = 0;
+function cloudError(e) {
+  const map = {
+    "auth/email-already-in-use": ["এই ইমেইলে অ্যাকাউন্ট আছে", "This email is already registered"],
+    "auth/invalid-credential": ["ইমেইল বা পাসওয়ার্ড ভুল", "Wrong email or password"],
+    "auth/wrong-password": ["পাসওয়ার্ড ভুল", "Wrong password"],
+    "auth/user-not-found": ["ইমেইল বা পাসওয়ার্ড ভুল", "Wrong email or password"],
+    "auth/too-many-requests": ["অনেকবার চেষ্টা হয়েছে। পরে আবার করুন।", "Too many attempts. Try later."],
+    "auth/network-request-failed": ["ইন্টারনেট সংযোগ দেখুন", "Check your internet connection"],
+    "nexora/bad-ref": ["রেফারেল কোডটি সঠিক নয়", "Invalid referral code"],
+    "auth/invalid-email": ["সঠিক ইমেইল দিন", "Enter a valid email"],
+    "auth/weak-password": ["পাসওয়ার্ডটি দুর্বল", "Password is too weak"],
+    "auth/operation-not-allowed": ["Firebase Console-এ Email/Password চালু করুন", "Enable Email/Password in Firebase Console"],
+    "auth/configuration-not-found": ["Firebase Authentication চালু করা হয়নি", "Firebase Authentication is not set up"],
+    "auth/unauthorized-domain": ["এই ডোমেইন Firebase-এ অনুমোদিত নয়", "This domain is not authorized in Firebase"],
+    PERMISSION_DENIED: ["অনুমতি নেই। ডেটাবেস রুলস দেখুন।", "Permission denied. Check the database rules."]
+  };
+  return L(...(map[e && e.code] || ["কাজটি হয়নি, আবার চেষ্টা করুন", "Something went wrong, try again"]));
+}
+const LIVE_FORM = {
+  async register(d) {
+    const email = d.email.trim().toLowerCase(), name = d.name.trim(), ref = d.ref.trim().toUpperCase();
+    if (name.length < 3) return L("পুরো নাম দিন", "Enter your full name");
+    if (!emailOk(email)) return L("সঠিক ইমেইল দিন", "Enter a valid email");
+    const e = passErr(d.password, d.confirm); if (e) return e;
+    if (ref && !/^[A-Z0-9]{4,12}$/.test(ref)) return L("রেফারেল কোডটি সঠিক নয়", "Invalid referral code");
+    await CLOUD.register(name, email, d.password, ref, id => Object.assign(liveUser(name, id, ref), { uid: id }));
+    go("home");
+  },
+  async login(d) { await CLOUD.login(d.email.trim(), d.password, !!d.remember); go("home"); },
+  async forgot(d) {
+    if (!emailOk(d.email.trim())) return L("সঠিক ইমেইল দিন", "Enter a valid email");
+    await CLOUD.forgot(d.email.trim()); go("login"); toast(L("অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হয়েছে", "If the account exists, a reset link was sent"));
+  },
+  async password(d) {
+    const e = passErr(d.password, d.confirm); if (e) return e;
+    await CLOUD.changePassword(d.old, d.password); go("profile"); toast(L("পাসওয়ার্ড বদলেছে", "Password changed"));
+  },
+  async withdraw(d) {
+    const u = me(), amt = Number(d.amount), acc = d.account.trim();
+    if (acc.length < 8) return L("অ্যাকাউন্ট নম্বর বা ঠিকানা সঠিক নয়", "Enter a valid account or address");
+    if (!Number.isInteger(amt) || amt < CFG.MIN_WITHDRAWAL) return L(`সর্বনিম্ন ${money(CFG.MIN_WITHDRAWAL)} (পূর্ণ সংখ্যা)`, `Minimum ${money(CFG.MIN_WITHDRAWAL)} (whole number)`);
+    if (amt > wallet(u).available) return L("পর্যাপ্ত ব্যালেন্স নেই", "Insufficient balance");
+    await CLOUD.withdraw(u, { id: uid("WD"), t: Date.now(), amt, method: d.method, account: acc, status: "pending" });
+    go("wallet"); toast(L("অনুরোধ জমা হয়েছে", "Request submitted"));
+  },
+  async ticket(d) {
+    if (d.message.trim().length < 10) return L("কমপক্ষে ১০ অক্ষরে সমস্যাটি লিখুন", "Describe the issue in at least 10 characters");
+    await CLOUD.ticket(me(), { id: uid("TK"), t: Date.now(), type: d.type, message: d.message.trim().slice(0, 2000) });
+    render(); toast(L("টিকেট জমা হয়েছে", "Ticket submitted"));
+  }
+};
+const FORM = {
+  register(d) {
+    const email = d.email.trim().toLowerCase(), ref = d.ref.trim().toUpperCase();
+    if (d.name.trim().length < 3) return L("পুরো নাম দিন", "Enter your full name");
+    if (!emailOk(email)) return L("সঠিক ইমেইল দিন", "Enter a valid email");
+    if (db.users[email]) return L("এই ইমেইলে অ্যাকাউন্ট আছে", "This email is already registered");
+    const e = passErr(d.password, d.confirm); if (e) return e;
+    if (ref && ref !== "NXDEMO" && !Object.values(db.users).some(x => x.code === ref)) return L("রেফারেল কোডটি সঠিক নয়", "Invalid referral code");
+    const u = newUser(d.name.trim(), email, d.password, ref);
+    db.users[email] = u;
+    const referrer = Object.values(db.users).find(x => x.code === ref);
+    if (referrer) {
+      referrer.referrals.unshift({ name: u.name, t: Date.now(), status: "pending", earned: 0 });
+      note(referrer, "🤝", "আপনার কোড দিয়ে নতুন সদস্য যোগ দিয়েছেন", "A new member joined with your code");
+    }
+    login(u, true); go("home");
+  },
+  login(d) {
+    if (Date.now() < lockUntil) return L("অনেকবার ভুল হয়েছে। একটু পরে চেষ্টা করুন।", "Too many attempts. Try again shortly.");
+    const u = db.users[d.email.trim().toLowerCase()];
+    if (!u || u.pass !== hash(d.password)) {
+      if (++fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; }
+      return L("ইমেইল বা পাসওয়ার্ড ভুল", "Wrong email or password");
+    }
+    fails = 0; login(u, d.remember); go("home");
+  },
+  verify(d) {
+    if (d.otp.trim() !== verifyCode) return L("কোড মিলছে না", "Code doesn't match");
+    me().verified = true; verifyCode = null; save(); go("home"); toast(L("ইমেইল যাচাই হয়েছে", "Email verified"));
+  },
+  forgot(d) {
+    const email = d.email.trim().toLowerCase();
+    if (!db.users[email]) return L("এই ব্রাউজারে এমন ডেমো অ্যাকাউন্ট নেই", "No such demo account in this browser");
+    pendingReset = { email, otp: newCode() }; go("reset");
+  },
+  reset(d) {
+    if (d.otp.trim() !== pendingReset.otp) return L("কোড মিলছে না", "Code doesn't match");
+    const e = passErr(d.password, d.confirm); if (e) return e;
+    db.users[pendingReset.email].pass = hash(d.password); pendingReset = null; save(); go("login"); toast(L("পাসওয়ার্ড বদলেছে", "Password reset"));
+  },
+  edit(d) {
+    if (d.name.trim().length < 3) return L("পুরো নাম দিন", "Enter your full name");
+    me().name = d.name.trim(); save(); go("profile"); toast(L("সেভ হয়েছে", "Saved"));
+  },
+  password(d) {
+    if (me().pass !== hash(d.old)) return L("বর্তমান পাসওয়ার্ড ভুল", "Current password is wrong");
+    const e = passErr(d.password, d.confirm); if (e) return e;
+    me().pass = hash(d.password); save(); go("profile"); toast(L("পাসওয়ার্ড বদলেছে", "Password changed"));
+  },
+  withdraw(d) {
+    const u = me(), amt = Number(d.amount), acc = d.account.trim();
+    if (acc.length < 8) return L("অ্যাকাউন্ট নম্বর বা ঠিকানা সঠিক নয়", "Enter a valid account or address");
+    if (!Number.isInteger(amt) || amt < CFG.MIN_WITHDRAWAL) return L(`সর্বনিম্ন ${money(CFG.MIN_WITHDRAWAL)} (পূর্ণ সংখ্যা)`, `Minimum ${money(CFG.MIN_WITHDRAWAL)} (whole number)`);
+    if (amt > wallet(u).available) return L("পর্যাপ্ত ব্যালেন্স নেই", "Insufficient balance");
+    /* পুরো নম্বর সংরক্ষণ করা হয় না */
+    u.withdrawals.unshift({ id: uid("WD"), t: Date.now(), amt, method: d.method, account: "•••• " + acc.slice(-4), status: "pending" });
+    note(u, "🏦", "উত্তোলন অনুরোধ জমা হয়েছে (ডেমো)", "Withdrawal request submitted (demo)"); save(); go("wallet"); toast(L("অনুরোধ জমা হয়েছে", "Request submitted"));
+  },
+  ticket(d) {
+    if (d.message.trim().length < 10) return L("কমপক্ষে ১০ অক্ষরে সমস্যাটি লিখুন", "Describe the issue in at least 10 characters");
+    me().tickets.unshift({ id: uid("TK"), t: Date.now(), type: d.type, message: d.message.trim() }); save(); render(); toast(L("টিকেট জমা হয়েছে", "Ticket submitted"));
+  }
+};
+
+/* ---------- ইভেন্ট ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (el && !el.disabled && ACT[el.dataset.act]) ACT[el.dataset.act](el);
+});
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, d = Object.fromEntries(new FormData(f));
+  const id = f.dataset.form, btn = $("button.btn", f);
+  if (!id || !btn || btn.disabled) return;
+  let err;
+  if (LIVE && LIVE_FORM[id]) {
+    btn.disabled = true;
+    try { err = await LIVE_FORM[id](d); } catch (x) { err = cloudError(x); }
+    btn.disabled = false;
+  } else if (FORM[id]) err = FORM[id](d);
+  const box = f.isConnected && $(".error", f);
+  if (box) box.textContent = err || "";
+  else if (err) toast(err);
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "search") { tabs.q = e.target.value; const gl = $("#gamelist"); if (gl) gl.innerHTML = gameList(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "lang") { db.lang = t.value; save(); render(); }
+  if (t.id === "theme") { db.theme = t.value; db.themeV = 2; save(); render(); }
+  if (t.id === "soundSetting") { db.sound = !!t.checked; save(); toast(db.sound ? L("সাউন্ড চালু", "Sound on") : L("সাউন্ড বন্ধ", "Sound off")); }
+  if (t.id === "photo" && t.files[0]) {
+    const img = new Image(), url = URL.createObjectURL(t.files[0]);
+    img.onload = () => {
+      const c = document.createElement("canvas"), s = Math.min(img.width, img.height);
+      c.width = c.height = 192;
+      c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 192, 192);
+      me().photo = c.toDataURL("image/jpeg", .82); URL.revokeObjectURL(url); save(); render(); toast(L("ছবি আপডেট হয়েছে", "Photo updated"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(L("ছবিটি পড়া যায়নি", "Could not read that image")); };
+    img.src = url;
+  }
+});
+window.addEventListener("hashchange", () => { closeModal(); render(); });
+if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window.self) navigator.serviceWorker.register("sw.js").catch(() => {});
+setInterval(() => {
+  document.querySelectorAll("[data-countdown]").forEach(el => el.textContent = countdown());
+  const u = me(), b = $('[data-act="checkin"][disabled]');
+  if (u && b && !claimed(u)) render();
+}, 1000);
+
+/* মডাল বন্ধ: বাইরে ট্যাপ বা Escape */
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+/* ইন্টারনেট সংযোগের অবস্থা */
+window.addEventListener("offline", () => toast(L("ইন্টারনেট সংযোগ নেই", "You are offline")));
+window.addEventListener("online", () => toast(L("ইন্টারনেট ফিরে এসেছে", "Back online")));
+/* পাসওয়ার্ড দেখা/লুকানোর বোতাম */
+new MutationObserver(() => {
+  document.querySelectorAll('#app input[type="password"]:not([data-eye])').forEach(i => {
+    i.dataset.eye = "1";
+    const w = document.createElement("span"), b = document.createElement("button");
+    w.className = "pw"; b.type = "button"; b.textContent = "👁️"; b.setAttribute("aria-label", L("পাসওয়ার্ড দেখুন", "Show password"));
+    b.onclick = ev => { ev.preventDefault(); i.type = i.type === "password" ? "text" : "password"; };
+    i.before(w); w.append(i, b);
+  });
+}).observe($("#app"), { childList: true, subtree: true });
+
+/* স্প্ল্যাশ → লোডিং স্কেলিটন → অ্যাপ */
+if (LIVE) {
+  let first = true;
+  CLOUD.start((u, err) => {
+    db.session = null; db.users = {};
+    if (u) { db.users[u.email] = u; db.session = { email: u.email, expires: Number.MAX_SAFE_INTEGER }; }
+    if (err) toast(cloudError(err));
+    first = false; render();
+  }, updatedUser => {
+    if (updatedUser && updatedUser.email) db.users[updatedUser.email] = updatedUser;
+    if (!first && /^(#(home|wallet|friends|notices|profile)?)?$/.test(location.hash)) render();
+  }).catch(() => {
+    $("#app").innerHTML = `<main class="screen plain center"><h2>${L("সংযোগ হয়নি", "Could not connect")}</h2><p class="muted">${L("Firebase লোড হয়নি। ফাইলের প্রিভিউ থেকে খুললে এমন হতে পারে। আসল অ্যাপ চালাতে হোস্টিং করা লিংক থেকে খুলুন।", "Firebase did not load. This can happen in a file preview. Open the app from a hosted link.")}</p><button class="btn block" type="button" id="retryBtn">${L("আবার চেষ্টা করুন", "Retry")}</button><button class="btn ghost block" type="button" id="offlineDemo">⚡ ${L("ডেমো মোডে দেখুন (আসল টাকা নেই)", "View in demo mode (no real money)")}</button></main>`;
+    $("#retryBtn").onclick = () => location.reload();
+    /* শুধু ব্যবহারকারী চাইলে ডেমো চালু হয়; ডেমোর ডেটা আলাদা থাকে */
+    $("#offlineDemo").onclick = () => {
+      LIVE = false; KEY = "nexora_demo_v1";
+      db = { users: {}, session: null, lang: db.lang, theme: db.theme, themeV: db.themeV, sound: db.sound };
+      try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+      render();
+    };
+  });
+} else skelTimer = setTimeout(() => {
+  $("#app").innerHTML = `<main class="screen">${'<div class="skel"></div>'.repeat(5)}</main>`;
+  skelTimer = setTimeout(render, 350);
+}, 900);
+})();
+</script>
+</body>
+</html>
